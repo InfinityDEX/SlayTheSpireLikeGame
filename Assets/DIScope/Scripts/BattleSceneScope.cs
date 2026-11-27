@@ -63,6 +63,7 @@ namespace DIScope
         protected override void Configure(IContainerBuilder builder)
         {
             builder.Register<CardActionDataFactory>(Lifetime.Singleton).As<ICardDataFactory>();
+            builder.Register<BattleResultHandler>(Lifetime.Singleton).As<IBattleResultHandler>();
             builder.Register<DeckInfomation>(Lifetime.Singleton);
             builder.Register<PlayerManager>(Lifetime.Singleton);
             builder.RegisterComponent(audioController);

@@ -1,14 +1,10 @@
-using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using VContainer;
 using CardsComponent;
 using CreaturesComponent;
 using DungeonMapComponent;
 using SaveDataComponent;
-using VisualEffectsComponent;
 
 namespace BattleComponent
 {
@@ -19,17 +15,16 @@ namespace BattleComponent
     /// </summary>
     public class BattleManager : MonoBehaviour
     {
+        [SerializeField, Header("現在のフェーズ")]
+        private BattlePhase currentPhase = BattlePhase.Idle;
+
         [field: SerializeField, Header("プレイヤー")]
         private Creature player;
 
-        [field:SerializeField, Header("エナジー管理オブジェクト")]
+        /// <summary>
+        /// エナジー管理マネージャー
+        /// </summary>
         private EnergyManager energyManager;
-
-        [field: SerializeField, Header("リワード画面マネージャ")]
-        private BattleRewardManager battleRewardManager;
-
-        [SerializeField, Header("現在のフェーズ")]
-        private BattlePhase currentPhase = BattlePhase.Idle;
 
         /// <summary>
         /// 一時的なダンジョンデータ
@@ -37,9 +32,9 @@ namespace BattleComponent
         private TemporaryMapData temporaryMapData;
 
         /// <summary>
-        /// カードデータライブラリ
+        /// バトルリザルトハンドラー
         /// </summary>
-        private CardDataLibrary cardDataLibrary;
+        private IBattleResultHandler battleResultHandler;
 
         /// <summary>
         /// デッキマネージャー
@@ -74,8 +69,9 @@ namespace BattleComponent
         /// <summary>
         /// 依存性注入
         /// </summary>
+        /// <param name="energyManager">エナジーマネージャー</param>
         /// <param name="temporaryMapData">仮マップデータ</param>
-        /// <param name="cardDataLibrary">カードデータライブラリ</param>
+        /// <param name="battleResultHandler">バトルリザルトハンドラー</param>
         /// <param name="deckManager">デッキマネージャー</param>
         /// <param name="enemyManager">エネミーマネージャー</param>
         /// <param name="playerManager">プレイヤーマネージャー</param>
@@ -84,8 +80,9 @@ namespace BattleComponent
         /// <param name="handView">手札の見た目制御コンポーネント</param>
         [Inject]
         public void Init(
+            EnergyManager energyManager,
             TemporaryMapData temporaryMapData,
-            CardDataLibrary cardDataLibrary,
+            IBattleResultHandler battleResultHandler,
             DeckManager deckManager,
             EnemyManager enemyManager,
             PlayerManager playerManager,
@@ -93,8 +90,9 @@ namespace BattleComponent
             EnemyCombinationsDataManager enemyCombinationsDataManager,
             HandView handView)
         {
+            this.energyManager = energyManager;
             this.temporaryMapData = temporaryMapData;
-            this.cardDataLibrary = cardDataLibrary;
+            this.battleResultHandler = battleResultHandler;
             this.deckManager = deckManager;
             this.enemyManager = enemyManager;
             this.playerManager = playerManager;
@@ -378,95 +376,13 @@ namespace BattleComponent
         }
 
         /// <summary>
-        /// ゲーム終了要因
-        /// </summary>
-        private enum EndBattleFactor
-        {
-            PlayerWin,
-            PlayerLoss,
-            GameClear,
-            ERROR,
-        }
-        /// <summary>
         /// バトル終了処理
         /// </summary>
         /// <param name="clearFlag">バトル終了要因</param>
         private void EndBattle(EndBattleFactor clearFlag)
         {
-            // ダンジョンマップファイルのパスを取得
-            string mapSaveFilePath = Path.Combine(Application.persistentDataPath, $"{DungeonMapManager.saveDataFolderPath}/{DungeonMapManager.saveDataFileName}");
-
-            // バトル終了要因によって分岐
-            switch (clearFlag)
-            {
-                //////////////////////////////
-                /// プレイヤーが勝利した時
-                //////////////////////////////
-                case EndBattleFactor.PlayerWin:
-                    // ゲームデータの保存
-                    saveDataHolder.WriteSaveData();
-
-                    List<CardData> cardDatas = cardDataLibrary.GetRandomCards(3);
-
-                    battleRewardManager?.EnableRewardView(cardDatas);
-
-                    // デッキをリセット（全てのカードをデッキに戻す）
-                    deckManager.ClearDeck();
-
-                    // 一時的な情報としていたダンジョンマップデータを保存する
-                    temporaryMapData.SaveDungeonMapData();
-
-                    break;
-                //////////////////////////////
-                /// プレイヤーが敗北した時
-                //////////////////////////////
-                case EndBattleFactor.PlayerLoss:
-                    // ゲームデータの破棄（はじめから）
-                    DeleteGameData();
-
-                    // ゲームオーバーシーンに移動
-                    SceneManager.LoadScene("GameOverScene", LoadSceneMode.Additive);
-                    break;
-                //////////////////////////////
-                /// プレイヤーが最終階層のボスを倒してクリアした時
-                //////////////////////////////
-                case EndBattleFactor.GameClear:
-                    // ゲームデータの破棄（はじめから）
-                    DeleteGameData();
-
-                    // ゲームクリアシーンに移動
-                    SceneManager.LoadScene("GameClearScene", LoadSceneMode.Additive);
-                    break;
-                //////////////////////////////
-                /// エラー。適切なバトル終了フラグが割り振られていない
-                //////////////////////////////
-                case EndBattleFactor.ERROR:
-                    Debug.LogError("想定外の理由によるゲームオーバーが発生しました。clearFlag: " + clearFlag);
-                    SceneManager.LoadScene("GameOverScene", LoadSceneMode.Single);
-                    break;
-            }
-        }
-
-        /// <summary>
-        /// ゲームデータの削除
-        /// </summary>
-        private void DeleteGameData()
-        {
-            // プレイヤー情報の削除
-            saveDataHolder.DeleteSaveDataFile();
-            saveDataHolder.ClearSaveData();
-
-            // ダンジョンマップファイルのパスを取得
-            string mapSaveFilePath = Path.Combine(Application.persistentDataPath, $"{DungeonMapManager.saveDataFolderPath}/{DungeonMapManager.saveDataFileName}");
-
-            // マップ情報の削除
-            if (File.Exists(mapSaveFilePath))
-            {
-                // マップ進行データを破棄して、次回プレイ時に初めからゲームが開始される状態にする
-                File.Delete(mapSaveFilePath);
-            }
-            // デッキデータファイルの削除
-            deckManager.DeleteDeckData();
+            // バトルリザルト処理を呼び出す
+            battleResultHandler.EndBattle(clearFlag);
         }
     }
 }

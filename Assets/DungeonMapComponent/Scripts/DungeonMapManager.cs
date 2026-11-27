@@ -78,12 +78,6 @@ namespace DungeonMapComponent
         private DungeonMapJson dungeonMapJson = null;
 
         /// <summary>
-        /// セーブデータの保存パス
-        /// </summary>
-        public static string saveDataFolderPath { private set; get;} = "SaveData";
-        public static string saveDataFileName { private set; get;} = "CurrentDungeonData.json";
-
-        /// <summary>
         /// 移動経路
         /// </summary>
         private List<MapGridJsonEntity.MapGridPos> movePath;
