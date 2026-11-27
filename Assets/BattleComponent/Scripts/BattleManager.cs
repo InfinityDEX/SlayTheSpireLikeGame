@@ -179,10 +179,10 @@ namespace BattleComponent
             switch (currentPhase)
             {
                 case BattlePhase.InitializePhase:
-                    // 全ての敵クリーチャーがStart処理を終えるまで待つ
+                    // 全てのエネミークリーチャーがStart処理を終えるまで待つ
                     if(enemyManager.Enemies.All(e => e.IsEndStartFunc()))
                     {
-                        // 敵の次の行動を示す
+                        // エネミーの次の行動をエネミーの頭上に表示する
                         enemyManager.Enemies.ForEach(e => e.RefreshActionIcon());
                         // ドローフェーズへ
                         currentPhase = BattlePhase.DrawPhase;
@@ -197,8 +197,11 @@ namespace BattleComponent
                     break;
 
                 case BattlePhase.UseCardPhase:
-                    // プレイヤーor敵の死亡チェック例（具体的な判定は実装に応じて）
-                    if (IsPlayerDead() || AreEnemiesDefeated())
+                    // 死亡済みのエネミーを削除する
+                    enemyManager.RemoveDeadEnemies();
+
+                    // プレイヤーが死亡するか、エネミーが全滅していたらEndBattleフェーズに移行
+                    if (IsPlayerDead() || enemyManager.IsEnemiesWipeout())
                     {
                         currentPhase = BattlePhase.EndBattle;
                     }
@@ -207,24 +210,26 @@ namespace BattleComponent
                 case BattlePhase.PlayerEndPhase:
                     // プレイヤーエンドフェーズ
                     deckManager.DiscardHandCardAll(); // 手札全捨て処理関数
-                    // 敵の行動フェーズへ
+                    // エネミーの行動フェーズへ
                     currentPhase = BattlePhase.EnemyBuffRefreshPhase;
                     break;
 
                 case BattlePhase.EnemyBuffRefreshPhase:
                     RefreshEnemiesBuffs();
-                    // 敵の行動フェーズへ
+                    // エネミーの行動フェーズへ
                     currentPhase = BattlePhase.EnemyActionPhase;
                     break;
 
                 case BattlePhase.EnemyActionPhase:
+                    // 死亡済みのエネミーを削除する
+                    enemyManager.RemoveDeadEnemies();
 
-                    // プレイヤーor敵の死亡チェック
-                    if (IsPlayerDead() || AreEnemiesDefeated())
+                    // プレイヤーが死亡するか、エネミーが全滅していたらEndBattleフェーズに移行
+                    if (IsPlayerDead() || enemyManager.IsEnemiesWipeout())
                     {
                         currentPhase = BattlePhase.EndBattle;
                     }
-                    // 敵の行動処理
+                    // エネミーの行動処理
                     else if(EnemyAction())
                     {
                         // もう1ターン続行
@@ -237,7 +242,7 @@ namespace BattleComponent
                     RefreshPlayerBuffs();
                     energyManager.RefreshEnergy();
 
-                    // 敵の次の行動を示す
+                    // エネミーの次の行動を示す
                     enemyManager.Enemies.ForEach(e => e.RefreshActionIcon());
 
                     currentPhase = BattlePhase.DrawPhase;
@@ -248,8 +253,8 @@ namespace BattleComponent
                     isBattleActive = false;
                     EndBattleFactor result = EndBattleFactor.ERROR;
                     bool playerDead = IsPlayerDead();
-                    bool enemiesDefeated = AreEnemiesDefeated();
-                    if (enemiesDefeated && !playerDead)
+                    bool enemiesWipeout = enemyManager.IsEnemiesWipeout();
+                    if (enemiesWipeout && !playerDead)
                     {
                         if (temporaryMapData.CurrentFloorIsFinal)
                         {
@@ -302,41 +307,13 @@ namespace BattleComponent
         }
 
         /// <summary>
-        /// バトル終了判定／敵全滅判定など
+        /// プレイヤー死亡判定
         /// </summary>
         /// <returns></returns>
         private bool IsPlayerDead()
         {
             Debug.Log($"プレイヤーのHP：{player.Hp}");
             return player.Hp <= 0;
-        }
-
-        /// <summary>
-        /// エネミーの生存チェック
-        /// </summary>
-        /// <returns>全てのエネミーが死んでいるか？</returns>
-        private bool AreEnemiesDefeated()
-        {
-            enemyManager.Enemies.RemoveAll(enemy => enemy == null);
-
-            // 体力が0ならクリーチャを破壊する
-            foreach (var enemy in enemyManager.Enemies)
-            {
-                if (enemy.Hp <= 0)
-                {
-                    // EnemyManager.Enemies.Remove(enemy);
-                    // 所持金追加
-                    var enemyData = enemy.CreatureData;
-                    if (enemyData is EnemyData)
-                    {
-                        saveDataHolder.AddMoney(((EnemyData)enemyData).gold);
-                    }
-                    Destroy(enemy.gameObject);
-                }
-            }
-
-
-            return enemyManager.Enemies.Count == 0;
         }
 
         /// <summary>
