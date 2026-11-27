@@ -29,6 +29,7 @@ namespace DIScope
             string folderPath = Path.Combine(Application.persistentDataPath, "SaveData");
             builder.RegisterInstance<SaveDataIO>(new (folderPath, "SaveData.json")).As<ISaveDataIO>();
             builder.RegisterInstance<DeckDataIO>(new(folderPath, "DeckData.json")).As<IDeckDataIO>();
+            builder.RegisterInstance<DungeonMapDataIO>(new(folderPath, "CurrentDungeonData.json")).As<IDungeonMapDataIO>();
             builder.RegisterComponentInNewPrefab(saveDataHolder, Lifetime.Singleton)
                .DontDestroyOnLoad();
             builder.RegisterComponentInNewPrefab(temporaryMapData, Lifetime.Singleton)

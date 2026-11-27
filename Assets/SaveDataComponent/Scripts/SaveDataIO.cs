@@ -77,7 +77,9 @@ namespace SaveDataComponent
                 // ファイルのデータをSaveDataEntityにコンバートして返す
                 try
                 {
-                   return JsonUtility.FromJson<SaveDataEntity>(jsonText);
+                    var ret = JsonUtility.FromJson<SaveDataEntity>(jsonText);
+                    Debug.Log("セーブデータファイルを読み込みました: " + saveFilePath);
+                    return ret;
                 }
                 catch (ArgumentException ex)
                 {
@@ -109,6 +111,7 @@ namespace SaveDataComponent
 
             // ファイルに書き込む
             File.WriteAllText(saveFilePath, json);
+            Debug.Log("セーブデータファイルを保存しました: " + saveFilePath);
         }
 
         /// <summary>
@@ -131,6 +134,7 @@ namespace SaveDataComponent
                 return;
             }
             File.Delete(saveFilePath);
+            Debug.Log("セーブデータファイルを削除しました: " + saveFilePath);
         }
     }
 }

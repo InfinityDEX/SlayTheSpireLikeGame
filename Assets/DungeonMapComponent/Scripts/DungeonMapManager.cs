@@ -1,7 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.IO;
-using System.Text;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using VContainer;
@@ -57,18 +55,27 @@ namespace DungeonMapComponent
         [field:SerializeField, Header("生成できるマップグリッド情報リスト")]
         private MapGridInfoList availableMapGridInfoList;
 
-        // マップのマス配置情報
-        private List<List<MapGridInfo>> mapGridInfos;
-
-        // マップのマスオブジェクトリスト
-        private List<List<MapGrid>> mapGrids;
-
         // スタートマスとボスマス（終端）のMapGridInfo(1列しかないので別枠で管理)
-        [field:SerializeField, Header("スタートマス情報")]
+        [field: SerializeField, Header("スタートマス情報")]
         private MapGridInfo startGridInfo;
 
-        [field:SerializeField, Header("ボスマス(終端)情報")]
+        [field: SerializeField, Header("ボスマス(終端)情報")]
         private MapGridInfo bossGridInfo;
+
+        /// <summary>
+        /// マップのマス配置情報
+        /// </summary>
+        private List<List<MapGridInfo>> mapGridInfos;
+
+        /// <summary>
+        /// マップのマスオブジェクトリスト
+        /// </summary>
+        private List<List<MapGrid>> mapGrids;
+
+        /// <summary>
+        /// ダンジョンマップ情報Jsonエンティティ
+        /// </summary>
+        private DungeonMapJson dungeonMapJson = null;
 
         /// <summary>
         /// セーブデータの保存パス
@@ -94,22 +101,44 @@ namespace DungeonMapComponent
         private AK.Wwise.Event dicisionSE_Event;
 
         /// <summary>
-        /// 一時的なマップデータ
+        /// オーディオコントローラー
         /// </summary>
-        [Inject]
-        private TemporaryMapData temporaryDungeonMapData;
+        private AudioController audioController;
+
+        /// <summary>
+        /// ダンジョンマップ情報IO
+        /// </summary>
+        private IDungeonMapDataIO dungeonMapDataIO;
 
         /// <summary>
         /// セーブデータホルダー
         /// </summary>
-        [Inject]
         private SaveDataHolder saveDataHolder;
 
         /// <summary>
-        /// オーディオコントローラー
+        /// 一時的なマップデータ
         /// </summary>
+        private TemporaryMapData temporaryDungeonMapData;
+
+        /// <summary>
+        /// 依存性注入
+        /// </summary>
+        /// <param name="audioController">オーディオコントローラー</param>
+        /// <param name="dungeonMapDataIO">ダンジョンマップデータIO</param>
+        /// <param name="saveDataHolder">セーブデータホルダー</param>
+        /// <param name="temporaryDungeonMapData">一時的なマップデータ</param>
         [Inject]
-        private AudioController audioController;
+        public void Init(
+            AudioController audioController,
+            IDungeonMapDataIO dungeonMapDataIO,
+            SaveDataHolder saveDataHolder,
+            TemporaryMapData temporaryDungeonMapData)
+        {
+            this.audioController = audioController;
+            this.dungeonMapDataIO = dungeonMapDataIO;
+            this.saveDataHolder = saveDataHolder;
+            this.temporaryDungeonMapData = temporaryDungeonMapData;
+        }
 
         /// <summary>
         /// 次に進むマップグリッドが、現在いるマップグリッドのupperLayerの何番目かを表すインデックス
@@ -129,7 +158,7 @@ namespace DungeonMapComponent
 
             // セーブデータ読み込み
             saveDataHolder.LoadSaveData(); // プレイヤー情報
-            var loadedDungeonMapSaveData = SearchDungeonMapSaveData(); // マップ情報
+            var loadedDungeonMapSaveData = dungeonMapDataIO.Load(); // マップ情報
 
             // セーブデータの有無でマップ生成処理を分ける
             if (!isAlwaysMakeNewDungeonMap && loadedDungeonMapSaveData != null)
@@ -316,81 +345,73 @@ namespace DungeonMapComponent
             // 移動経路（movePath）と現在のフロア（currentGridPos）を更新
             currentGridPos = mapGrids[currentGridPos.Row][currentGridPos.Col].upperLayer[nextGridUpperLayerIndex].pos;
 
-            movePath.Add(currentGridPos); // 現在位置を移動経路に追加
+            // 現在位置を移動経路に追加
+            movePath.Add(currentGridPos);
+            
+            // ダンジョンマップデータJsonエンティティの更新
+            UpdateDungeonMapJson();
+
+            // 一時的なダンジョンマップデータに今の進行データを渡して、次のシーンにデータを渡す。
+            // 遷移先のシーンが終了したら正式にマップ情報を保存する。
+            temporaryDungeonMapData.SetData(dungeonMapJson);
 
             // セーブデータの書き換え
             saveDataHolder.SetCurrentFloor(currentGridPos.Row);
-
-            // 一時的なダンジョンマップデータを作成し、シーンを跨いで破壊されないオブジェクトにして次のシーンに渡す。
-            // 遷移先のシーンが終了したら正式にマップ情報を保存する。
-            temporaryDungeonMapData.Init(mapGrids, movePath, currentGridPos, $"{saveDataFolderPath}/{saveDataFileName}", saveDataHolder, saveDataHolder);
-
+            
             // 指定されたシーンへ遷移
             SceneManager.LoadScene(sceneName, LoadSceneMode.Single);
         }
 
         /// <summary>
-        /// セーブデータからダンジョンマップの情報（DungeonMapJson）を読み込む
+        /// ダンジョンマップデータJsonエンティティの更新
         /// </summary>
-        /// <returns>セーブファイルから取得したDungeonMapJsonオブジェクト</returns>
-        public DungeonMapJson SearchDungeonMapSaveData()
+        private void UpdateDungeonMapJson()
         {
-            string folderPath = Path.Combine(Application.persistentDataPath, saveDataFolderPath);
-            string saveFilePath = Path.Combine(folderPath, saveDataFileName);
-            if (!File.Exists(saveFilePath)) return null;
-            var jsonText = File.ReadAllText(saveFilePath, Encoding.UTF8);
+            // dungeonMapJsonがまだ生成されていない（新しく作られたマップだった）場合
+            // 今あるマップ情報からdungeonMapJsonを生成する
+            if (dungeonMapJson == null)
+            {
+                dungeonMapJson = new();
+                for (int row = 0; row < mapGrids.Count; row++)
+                {
+                    DungeonFloorJson floor = new();
+                    for (int column = 0; column < mapGrids[row].Count; column++)
+                    {
+                        MapGridJsonEntity mapGridJson = new()
+                        {
+                            mapGridInfoID = mapGrids[row][column].gridInfoId,
+                            Pos = mapGrids[row][column].pos
+                        };
+                        foreach (var item in mapGrids[row][column].upperLayer)
+                        {
+                            mapGridJson.UpperMapGridPos.Add(item.pos);
+                        }
+                        foreach (var item in mapGrids[row][column].lowerLayer)
+                        {
+                            mapGridJson.LowerMapGridPos.Add(item.pos);
+                        }
 
-            DungeonMapJson dungeonMapJson;
-            dungeonMapJson = JsonUtility.FromJson<DungeonMapJson>(jsonText);
-            return dungeonMapJson;
+                        floor.FloorGrids.Add(mapGridJson);
+                    }
+                    dungeonMapJson.DungeonMapGrid.Add(floor);
+                }
+            }
+            // 移動経路の登録
+            dungeonMapJson.MovePath = movePath;
+            // プレイヤーの現在位置の登録
+            dungeonMapJson.CurrentGridPos = currentGridPos;
         }
 
         /// <summary>
         /// ダンジョンマップ情報の永続化（セーブ）
         /// </summary>
-        public void SaveDungeonMapData()
+        private void SaveDungeonMapData()
         {
-            DungeonMapJson dungeonMapJson = new ();
+            // ダンジョンマップデータJsonエンティティの更新
+            UpdateDungeonMapJson();
 
-            for (int row = 0; row < mapGrids.Count; row++)
-            {
-                DungeonFloorJson floor = new();
-                for (int column = 0; column < mapGrids[row].Count; column++)
-                {
-                    MapGridJsonEntity mapGridJson = new()
-                    {
-                        mapGridInfoID = mapGrids[row][column].gridInfoId,
-                        Pos = mapGrids[row][column].pos
-                    };
-                    foreach (var item in mapGrids[row][column].upperLayer)
-                    {
-                        mapGridJson.UpperMapGridPos.Add(item.pos);
-                    }
-                    foreach (var item in mapGrids[row][column].lowerLayer)
-                    {
-                        mapGridJson.LowerMapGridPos.Add(item.pos);
-                    }
-
-                    floor.FloorGrids.Add(mapGridJson);
-                }
-                dungeonMapJson.DungeonMapGrid.Add(floor);
-            }
-
-            dungeonMapJson.MovePath = movePath;
-
-            dungeonMapJson.CurrentGridPos = currentGridPos;
-
-            var jsonText = JsonUtility.ToJson(dungeonMapJson, true);
-            string folderPath = Path.Combine(Application.persistentDataPath, saveDataFolderPath);
-            string saveFilePath = Path.Combine(folderPath, saveDataFileName);
-
-            //  フォルダが存在しない場合は作成する
-            if (!Directory.Exists(folderPath))
-            {
-                Directory.CreateDirectory(folderPath);
-            }
-
-            File.WriteAllText(saveFilePath, jsonText, Encoding.UTF8);
+            // ファイルに保存
+            dungeonMapDataIO.Save(dungeonMapJson);
         }
     }
 }

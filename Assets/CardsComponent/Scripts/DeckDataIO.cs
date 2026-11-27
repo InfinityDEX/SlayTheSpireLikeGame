@@ -1,9 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Text;
+﻿using System.IO;
 using UnityEngine;
-using VContainer;
 using static CardsComponent.DeckInfomation;
 
 namespace CardsComponent
@@ -44,22 +40,22 @@ namespace CardsComponent
         /// <summary>
         /// デッキデータを保存するJsonファイルの保存フォルダパス
         /// </summary>
-        private string deckDataJsonFolderPath;
+        private string folderPath;
 
         /// <summary>
         /// デッキデータJsonファイル名
         /// </summary>
-        private string deckDataJsonFileName;
+        private string fileName;
 
         /// <summary>
         /// コンストラクタ
         /// </summary>
-        /// <param name="deckDataJsonFolderPath">デッキデータファイル保存パス</param>
-        /// <param name="deckDataJsonFileName">デッキデータファイル名</param>
-        public DeckDataIO(string deckDataJsonFolderPath, string deckDataJsonFileName)
+        /// <param name="folderPath">デッキデータファイル保存パス</param>
+        /// <param name="fileName">デッキデータファイル名</param>
+        public DeckDataIO(string folderPath, string fileName)
         {
-            this.deckDataJsonFolderPath = deckDataJsonFolderPath;
-            this.deckDataJsonFileName = deckDataJsonFileName;
+            this.folderPath = folderPath;
+            this.fileName = fileName;
         }
 
         /// <summary>
@@ -68,13 +64,12 @@ namespace CardsComponent
         /// <returns>Jsonファイルから読み取ったデッキデータ</returns>
         public DeckDataJson LoadDeckDataFromJsonFile()
         {
-            // DeckData.jsonを読み込む
-            string filePath = Path.Combine(deckDataJsonFolderPath, deckDataJsonFileName);
+            string filePath = Path.Combine(folderPath, fileName);
 
             //  フォルダが存在しない場合は作成する
-            if (!Directory.Exists(deckDataJsonFolderPath))
+            if (!Directory.Exists(folderPath))
             {
-                Directory.CreateDirectory(deckDataJsonFolderPath);
+                Directory.CreateDirectory(folderPath);
             }
 
             // ファイルがない場合はデフォルトデッキデータをコピーして新規作成する。
@@ -98,7 +93,9 @@ namespace CardsComponent
 
             string json = System.IO.File.ReadAllText(filePath);
 
-            return JsonUtility.FromJson<DeckDataJson>(json);
+            var ret = JsonUtility.FromJson<DeckDataJson>(json);
+            Debug.Log("デッキデータファイルを読み込みました: " + filePath);
+            return ret;
         }
 
         /// <summary>
@@ -109,8 +106,7 @@ namespace CardsComponent
         {
             // デッキデータの書き込み
             string json = JsonUtility.ToJson(deckDataJson, true);
-            string folderPath = Path.Combine(Application.persistentDataPath, deckDataJsonFolderPath);
-            string filePath = Path.Combine(folderPath, deckDataJsonFileName);
+            string filePath = Path.Combine(folderPath, fileName);
 
             //  フォルダが存在しない場合は作成する
             if (!Directory.Exists(folderPath))
@@ -120,31 +116,31 @@ namespace CardsComponent
 
             // ファイルに書き込む
             File.WriteAllText(filePath, json);
+            Debug.Log("デッキデータファイルを保存しました: " + filePath);
         }
-    
+
         /// <summary>
         /// デッキデータJsonファイルを削除する
         /// </summary>
         public void DeleteDeckDataJsonFile()
         {
-            string folderPath = Path.Combine(Application.persistentDataPath, deckDataJsonFolderPath);
-            string filePath = Path.Combine(folderPath, deckDataJsonFileName);
+            string filePath = Path.Combine(folderPath, fileName);
 
             //  フォルダが存在しない場合は削除することはできないので以降の処理をスキップする
             if (!Directory.Exists(folderPath))
             {
+                Debug.LogWarning($"フォルダ[{folderPath}]はありませんでした。デッキデータ削除処理は行われていません。");
                 return;
             }
 
-            if (File.Exists(filePath))
+            if (!File.Exists(filePath))
             {
-                File.Delete(filePath);
-                Debug.Log("Deckデータファイルを削除しました: " + filePath);
+                Debug.LogWarning($"ファイル[{filePath}]はありませんでした。デッキデータ削除処理は行われていません。");
+                return;
             }
-            else
-            {
-                Debug.LogWarning("Deckデータファイルが存在しません: " + filePath);
-            }
+
+            File.Delete(filePath);
+            Debug.Log("デッキデータファイルを削除しました: " + filePath);
         }
     }
 }
