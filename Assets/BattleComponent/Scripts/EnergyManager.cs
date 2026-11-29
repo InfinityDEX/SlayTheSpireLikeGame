@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 
@@ -42,27 +43,51 @@ namespace BattleComponent
         /// エナジー消費処理
         /// </summary>
         /// <param name="cost">支払いたいエナジー量</param>
-        /// <returns>実際に支払えたか？（支払えないエナジー量を提示された場合は、エナジーを変更せずfalseを返す）</returns>
-        public bool UseEnergy(int cost)
+        public void UseEnergy(int cost)
         {
-            if(currentEnergy < cost)
+            if (cost < 0)
             {
-                return false;
+                throw new ArgumentOutOfRangeException(nameof(cost), $"消費したいエナジー量として[{cost}]が指定されました。負の数は使用できません。");
             }
 
-            currentEnergy -= cost;
-            return true;
+            if (CanAfford(cost))
+            {
+                currentEnergy -= cost;
+            }
+            else
+            {
+                throw new InvalidOperationException($"エナジーを[{cost}]消費しようとしました。現在のエナジー量は[{currentEnergy}]でした。");
+            }
+        }
+
+        /// <summary>
+        /// エナジー消費可能か確認
+        /// </summary>
+        /// <param name="cost">使いたいエナジー</param>
+        /// <returns>エナジー消費可能か？</returns>
+        public bool CanAfford(int cost)
+        {
+            if (cost < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(cost), $"消費できるか確認したいエナジー量として[{cost}]が指定されました。負の数は使用できません。");
+            }
+
+            return cost <= currentEnergy; // costが現在のエナジー量以下ならtrue
         }
 
         /// <summary>
         /// エナジー回復処理
         /// </summary>
-        /// <param name="energy"></param>
+        /// <param name="energy">回復するエナジー量</param>
         public void RecoveryEnergy(int energy)
         {
             currentEnergy += energy;
         }
 
+        /// <summary>
+        /// エナジーの最大値を設定する
+        /// </summary>
+        /// <param name="max">設定したいエナジー最大値</param>
         public void SetMaxEnergyPoint(int max)
         {
             maxEnergy = max;

@@ -1,8 +1,10 @@
-using UnityEngine;
-using VContainer;
 using AudioComponent;
 using CardsComponent;
 using CreaturesComponent;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using VContainer;
 using VisualEffectsComponent;
 
 namespace BattleComponent
@@ -101,8 +103,6 @@ namespace BattleComponent
         {
             if (Input.GetMouseButtonDown(0))
             {
-                Debug.Log("Mouse button down");
-
                 Vector3 world = Camera.main.ScreenToWorldPoint(Input.mousePosition);
                 Vector2 point = new Vector2(world.x, world.y);
                 Collider2D hit = Physics2D.OverlapPoint(point, targetLayers);
@@ -121,129 +121,23 @@ namespace BattleComponent
             }
             if (Input.GetMouseButtonUp(0) && holdCard != null)
             {
-                // コストが支払えるか確認して、払えたらカードの効果を適用する。
-                if(energyManager.UseEnergy(holdCard.ThisCardData.Cost))
+                // マウスカーソルの座標算出
+                Vector3 world = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+                Vector2 point = new Vector2(world.x, world.y);
+                // ドラッグ中のカードのコストを取得
+                int cost = holdCard.ThisCardData.Cost;
+
+                // エナジーが支払えるか確認して、払えたらカードの効果を適用する。
+                if (energyManager.CanAfford(cost) && TryResolveTargets(point, out var creatures))
                 {
-                    Vector3 world = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-                    Vector2 point = new Vector2(world.x, world.y);
+                    // エナジーを消費する
+                    energyManager.UseEnergy(cost);
 
-                    switch(holdCard.ThisCardData.TargetType)
-                    {
-                        case CardData.Target.OneEnemy:
-                            Collider2D hit = Physics2D.OverlapPoint(point, targetLayers);
-                            var selectCreature = hit?.GetComponent<Creature>();
-                            if (selectCreature != null && selectCreature.gameObject.tag == "Enemy")
-                            {
-                                // 掴んでいるカードを実行する
-                                holdCard.Play(selectCreature);
-                                
-                                // 音声の再生
-                                audioController.PlaySE(holdCard.ThisCardData.CastCardSE);
-
-                                // ビジュアルエフェクトを生成
-                                GameObject visualEffectPrefab = visualEffectLibrary.GetEffectById(holdCard.ThisCardData.VisualEffectID);
-                                if (visualEffectPrefab != null)
-                                {
-                                    GameObject ve = Instantiate(visualEffectPrefab);
-                                    ve.transform.position = selectCreature.transform.position;
-                                }
-
-                                // カードを捨て札に置く
-                                deckManager.DiscardCardById(holdCard.HandIdx);
-                                
-                                // カードをゲーム空間から削除
-                                Destroy(holdCard.gameObject);
-
-                                // 手札の配置リセット
-                                handView.ResetHandCardView();
-                            }
-                            else
-                            {
-                                // 敵をターゲットに取らなかった場合は使用したコストをもとに戻す
-                                energyManager.RecoveryEnergy(holdCard.ThisCardData.Cost);
-                            }
-                            break;
-                        case CardData.Target.AllEnemy:
-                            if(Vector3.Distance(holdPos, point) >= cardPlayDragDistance)
-                            {
-                                Debug.Log($"クリックしてからマウスを離すまでのマウスの移動距離：{Vector3.Distance(holdPos, point)}");
-                                
-                                // 全てのエネミーに対してカードの効果を適用する。
-                                foreach (var enemy in enemyManager.Enemies)
-                                {
-                                    // 掴んでいるカードを実行する
-                                    holdCard.Play(enemy);
-                                }
-
-                                // 音声の再生
-                                audioController.PlaySE(holdCard.ThisCardData.CastCardSE);
-
-                                // ビジュアルエフェクトを生成
-                                GameObject visualEffectPrefab = visualEffectLibrary.GetEffectById(holdCard.ThisCardData.VisualEffectID);
-                                if (visualEffectPrefab != null)
-                                {
-                                    foreach (var enemy in enemyManager.Enemies)
-                                    {
-                                        GameObject ve = Instantiate(visualEffectPrefab);
-                                        ve.transform.position = enemy.transform.position;
-                                    }
-                                }
-                                
-                                // カードを捨て札に置く
-                                deckManager.DiscardCardById(holdCard.HandIdx);
-
-                                // カードをゲーム空間から削除
-                                Destroy(holdCard.gameObject);
-
-                                // 手札の配置リセット
-                                handView.ResetHandCardView();
-                            }
-                            else
-                            {
-                                // カードを選択した状態で、指定した長さだけマウスホバーしなかった場合は、カードを使用しなかったものとして
-                                // 消費したコストをもとに戻す
-                                energyManager.RecoveryEnergy(holdCard.ThisCardData.Cost);
-                            }
-                            break;
-                        case CardData.Target.OnePlayer:
-                            if(Vector3.Distance(holdPos, point) >= cardPlayDragDistance)
-                            {
-                                Debug.Log($"クリックしてからマウスを離すまでのマウスの移動距離：{Vector3.Distance(holdPos, point)}");
-                                
-                                // 掴んでいるカードを実行する
-                                Creature player = playerManager.Player;
-                                holdCard.Play(player);
-
-                                // 音声の再生
-                                audioController.PlaySE(holdCard.ThisCardData.CastCardSE);
-
-                                // ビジュアルエフェクトを生成
-                                GameObject visualEffectPrefab = visualEffectLibrary.GetEffectById(holdCard.ThisCardData.VisualEffectID);
-                                if (visualEffectPrefab != null)
-                                {
-                                    GameObject ve = Instantiate(visualEffectPrefab);
-                                    ve.transform.position = player.transform.position;
-                                }
-                            
-                                // カードを捨て札に置く
-                                deckManager.DiscardCardById(holdCard.HandIdx);
-
-                                // カードをゲーム空間から削除
-                                Destroy(holdCard.gameObject);
-
-                                // 手札の配置リセット
-                                handView.ResetHandCardView();
-                            }
-                            else
-                            {
-                                // カードを選択した状態で、指定した長さだけマウスホバーしなかった場合は、カードを使用しなかったものとして
-                                // 消費したコストをもとに戻す
-                                energyManager.RecoveryEnergy(holdCard.ThisCardData.Cost);
-                            }
-                            break;
-                    }
+                    // カードを実行する
+                    PlayCard(creatures);
                 }
-                holdCard.transform.position = holdPos; // 元の位置に戻す
+                // 元の位置に戻す
+                holdCard.transform.position = holdPos;
                 holdCard = null;
             }
         }
@@ -261,6 +155,114 @@ namespace BattleComponent
             else
                 screenPos.z = -Camera.main.transform.position.z;
             return Camera.main.ScreenToWorldPoint(screenPos);
+        }
+
+        /// <summary>
+        /// カードを実行する
+        /// </summary>
+        /// <param name="creatures">カード効果の対象クリーチャーの一覧</param>
+        private void PlayCard(IReadOnlyList<Creature> creatures)
+        {
+            // 掴んでいるカードを実行する
+            holdCard.Play(creatures);
+
+            // 音声の再生
+            audioController.PlaySE(holdCard.ThisCardData.CastCardSE);
+
+            // ビジュアルエフェクトを生成
+            GameObject visualEffectPrefab = visualEffectLibrary.GetEffectById(holdCard.ThisCardData.VisualEffectID);
+            foreach (var selectCreature in creatures)
+            {
+                if (visualEffectPrefab != null)
+                {
+                    GameObject ve = Instantiate(visualEffectPrefab);
+                    ve.transform.position = selectCreature.transform.position;
+                }
+            }
+            
+            // カードを捨て札に置く
+            deckManager.DiscardCardById(holdCard.HandIdx);
+
+            // カードをゲーム空間から削除
+            Destroy(holdCard.gameObject);
+
+            // 手札の配置リセット
+            handView.ResetHandCardView();
+        }
+
+        /// <summary>
+        /// 効果対象のターゲットをカードの種別から選出する
+        /// </summary>
+        /// <param name="mousePoint">マウスカーソルの座標</param>
+        /// <param name="creatures">カードの効果対象クリーチャーリスト（出力）</param>
+        /// <returns>ターゲットを選出できたか？</returns>
+        private bool TryResolveTargets(Vector2 mousePoint, out IReadOnlyList<Creature> creatures)
+        {
+            switch (holdCard.ThisCardData.TargetType)
+            {
+                case CardData.Target.OneEnemy:
+                    // マウスカーソルがエネミーの位置にある場合、そのエネミーを
+                    // 効果対象クリーチャーとして設定する。
+                    // もしもドラッグ先にエネミークリーチャーが無ければ、nullを渡す。
+                    Collider2D hit = Physics2D.OverlapPoint(mousePoint, targetLayers);
+                    var selectCreature = hit?.GetComponent<Creature>();
+                    if (selectCreature is Enemy)
+                    {
+                        creatures = new List<Creature> { selectCreature };
+                        return true;
+                    }
+                    else
+                    {
+                        // nullを渡す。（カード不発）
+                        creatures = null;
+                        return false;
+                    }
+                case CardData.Target.AllEnemy:
+                    // カードをドラッグし始めた地点からcardPlayDragDistanceの値以上の距離移動させていたら、
+                    // 全てのエネミーを効果対象クリーチャーとして設定する。
+                    // もしもドラッグ距離がcardPlayDragDistance以下なら、nullを渡す。
+                    if (IsDraggedEnough(mousePoint))
+                    {
+                        creatures = enemyManager.Enemies.ToList();
+                        return true;
+                    }
+                    else
+                    {
+                        // nullを渡す。（カード不発）
+                        creatures = null;
+                        return false;
+                    }
+                case CardData.Target.OnePlayer:
+                    // カードをドラッグし始めた地点からcardPlayDragDistanceの値以上の距離移動させていたら、
+                    // プレイヤーを効果対象クリーチャーとして設定する。
+                    // もしもドラッグ距離がcardPlayDragDistance以下なら、nullを渡す。
+                    if (IsDraggedEnough(mousePoint))
+                    {
+                        creatures = new List<Creature> { playerManager.Player };
+                        return true;
+                    }
+                    else
+                    {
+                        // nullを渡す。（カード不発）
+                        creatures = null;
+                        return false;
+                    }
+                default:
+                    // nullを渡す。（カード不発）
+                    creatures = null;
+                    return false;
+            }
+        }
+
+        /// <summary>
+        /// マウスドラッグの距離がカード使用のトリガーとして
+        /// 設定している距離以上になっているか確認
+        /// </summary>
+        /// <param name="mousePoint">マウスカーソル座標</param>
+        /// <returns>カード使用条件で定義した距離(cardPlayDragDistance)以上マウスドラッグしたらtrue</returns>
+        private bool IsDraggedEnough(Vector2 mousePoint)
+        {
+            return Vector3.Distance(holdPos, mousePoint) >= cardPlayDragDistance;
         }
     }
 }
