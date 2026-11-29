@@ -1,5 +1,6 @@
 using CardsComponent;
 using CreaturesComponent;
+using System.Collections.Generic;
 
 namespace CardEffect.CardActionModules
 {
@@ -33,9 +34,9 @@ namespace CardEffect.CardActionModules
         /// <summary>
         /// カードの実行
         /// </summary>
-        /// <param name="target">攻撃対象</param>
+        /// <param name="targets">効果対象（このクラスでは使用しない）</param>
         /// <returns>null</returns>
-        public override ValueExpressionComponent Execute(Creature target)
+        public override ValueExpressionComponent Execute(IReadOnlyList<Creature> targets)
         {
             float drawCardNum = 0;
             if (Args[0].IsT0)

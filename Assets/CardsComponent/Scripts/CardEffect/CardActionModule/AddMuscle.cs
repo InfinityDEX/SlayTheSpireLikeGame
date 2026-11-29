@@ -1,5 +1,6 @@
 using CardEffect.Expressions;
 using CreaturesComponent;
+using System.Collections.Generic;
 
 namespace CardEffect.CardActionModules
 {
@@ -21,9 +22,9 @@ namespace CardEffect.CardActionModules
         /// <summary>
         /// カードの実行
         /// </summary>
-        /// <param name="target">バフ対象</param>
+        /// <param name="targets">バフ対象</param>
         /// <returns>null</returns>
-        public override ValueExpressionComponent Execute(Creature target)
+        public override ValueExpressionComponent Execute(IReadOnlyList<Creature> targets)
         {
             // 型チェック
             if (!(Args.Count == 1 && Args[0].IsT1 == true && Args[0].AsT1 is Number))
@@ -32,7 +33,10 @@ namespace CardEffect.CardActionModules
             }
 
             // 対象に筋力追加
-            target.AddMuscle((int)((Number)Args[0].AsT1).Evaluate().AsT0);
+            foreach (var target in targets)
+            {
+                target.AddMuscle((int)((Number)Args[0].AsT1).Evaluate().AsT0);
+            }
 
             return null;
         }

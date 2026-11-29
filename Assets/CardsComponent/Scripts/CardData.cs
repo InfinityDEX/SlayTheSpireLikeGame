@@ -121,12 +121,12 @@ namespace CardsComponent
         /// <summary>
         /// カード効果の実行
         /// </summary>
-        /// <param name="target">効果のターゲット</param>
-        public void Play(Creature target)
+        /// <param name="targets">効果のターゲット</param>
+        public void Play(IReadOnlyList<Creature> targets)
         {
             foreach (var cardActionModule in CardActions)
             {
-                cardActionModule.Execute(target);
+                cardActionModule.Execute(targets);
             }
         }
     }

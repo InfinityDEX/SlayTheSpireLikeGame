@@ -1,6 +1,7 @@
-using UnityEngine;
-using TMPro;
 using CreaturesComponent;
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
 
 namespace CardsComponent
 {
@@ -49,10 +50,10 @@ namespace CardsComponent
         /// <summary>
         /// カード効果の実行
         /// </summary>
-        /// <param name="creature">ターゲット生物</param>
-        public void Play(Creature creature)
+        /// <param name="targets">ターゲット生物</param>
+        public void Play(IReadOnlyList<Creature> targets)
         {
-            ThisCardData.Play(creature);
+            ThisCardData.Play(targets);
             Debug.Log(ThisCardData.CardName + "を使用");
         }
 

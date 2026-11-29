@@ -133,9 +133,9 @@ namespace CardsComponent.Tests.EditMode
         /// <summary>
         /// 効果実行
         /// </summary>
-        /// <param name="target">効果の対象（設定しても影響なし）</param>
+        /// <param name="targets">効果の対象（設定しても影響なし）</param>
         /// <returns>numの値がセットされたSimpleNum</returns>
-        public override ValueExpressionComponent Execute(Creature target)
+        public override ValueExpressionComponent Execute(IReadOnlyList<Creature> targets)
         {
             return new SimpleNum(num);
         }

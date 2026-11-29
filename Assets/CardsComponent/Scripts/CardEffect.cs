@@ -40,9 +40,9 @@ namespace CardEffect
         /// <summary>
         /// 効果の実行
         /// </summary>
-        /// <param name="target">カード効果の適用対象</param>
+        /// <param name="targets">カード効果の適用対象</param>
         /// <returns>処理の結果何かしらの結果を出力できるならここで返す(例：手札を全部捨てる効果で、何枚捨てたか？等)</returns>
-        public abstract ValueExpressionComponent Execute(Creature target);
+        public abstract ValueExpressionComponent Execute(IReadOnlyList<Creature> targets);
     }
 
     /// <summary>
