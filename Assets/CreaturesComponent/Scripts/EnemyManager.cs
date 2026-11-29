@@ -19,6 +19,19 @@ namespace CreaturesComponent
         public List<Enemy> Enemies { get; private set; } = new List<Enemy>();
 
         /// <summary>
+        /// 行動中のエネミーのインデックス
+        /// </summary>
+        private int currentActionEnemy = 0;
+
+        /// <summary>
+        /// 行動するエネミーのリスト
+        /// 
+        /// エネミーが途中で死亡してしまうとEnemiesの内容が変わってインデックスの指すエネミーが
+        /// ずれてしまうので、行動処理中はこの変数にEnemiesの内容をコピーして使う
+        /// </summary>
+        private List<Enemy> actionEnemies = null;
+
+        /// <summary>
         /// オーディオコントローラー
         /// </summary>
         private AudioController audioController;
@@ -118,6 +131,38 @@ namespace CreaturesComponent
         public bool IsEnemiesWipeout()
         {
             return Enemies.Count == 0;
+        }
+
+        /// <summary>
+        /// エネミーの行動処理
+        /// </summary>
+        /// <returns>エネミーの行動がすべて終わったらtrue</returns>
+        public bool EnemyAction()
+        {
+            if (actionEnemies == null)
+            {
+                // エネミーリストをコピー
+                actionEnemies = Enemies.ToList();
+
+                // 一応インデックスも0に初期化する
+                currentActionEnemy = 0;
+            }
+
+            // エネミーの行動処理
+            //
+            // エネミーの行動が終わったか、エネミーが死亡していたら次のエネミーに行動を移す
+            // この流れを繰り返して全てのエネミーの行動処理が終わったらtrueを返す
+            if (actionEnemies[currentActionEnemy].Hp <= 0 || actionEnemies[currentActionEnemy].Action())
+            {
+                currentActionEnemy++;
+                if (actionEnemies.Count <= currentActionEnemy)
+                {
+                    currentActionEnemy = 0;
+                    actionEnemies = null;
+                    return true;
+                }
+            }
+            return false;
         }
     }
 }

@@ -1,10 +1,11 @@
-using System.Linq;
 using UnityEngine;
 using VContainer;
 using CardsComponent;
 using CreaturesComponent;
 using DungeonMapComponent;
 using SaveDataComponent;
+using BattleComponent.BattleState;
+using UnityEngine.UI;
 
 namespace BattleComponent
 {
@@ -15,11 +16,16 @@ namespace BattleComponent
     /// </summary>
     public class BattleManager : MonoBehaviour
     {
-        [SerializeField, Header("現在のフェーズ")]
-        private BattlePhase currentPhase = BattlePhase.Idle;
-
         [field: SerializeField, Header("プレイヤー")]
         private Creature player;
+
+        [SerializeField, Header("ターン終了ボタン")]
+        private Button turnEndButton;
+
+        /// <summary>
+        /// 現在のフェーズ
+        /// </summary>
+        private IBattlePhase currentBattlePhase;
 
         /// <summary>
         /// エナジー管理マネージャー
@@ -101,16 +107,6 @@ namespace BattleComponent
             this.handView = handView;
         }
 
-        /// <summary>
-        /// バトル中かどうか
-        /// </summary>
-        private bool isBattleActive = true;
-
-        /// <summary>
-        /// 最初のアップデート処理か？
-        /// </summary>
-        private bool isFirstUpdate = true;
-
         private void Start()
         {
             // プレイヤーマネージャーにプレイヤーをセット(カード効果モジュールに渡す用)
@@ -122,244 +118,50 @@ namespace BattleComponent
             // EnemyCombinationDataManagerから今回生成するエネミー群データを取得してEnemyManagerもセットする
             enemyManager.SetEnemy(enemyCombinationsDataManager.GetData());
 
-            // バトルフェーズを初期化フェーズにする
-            currentPhase = BattlePhase.InitializePhase;
+            //////////////////////////////////////////////////////////
+            // 各フェーズ制御インスタンス生成・依存性注入
+            //////////////////////////////////////////////////////////
+            
+            // インスタンス生成
+            var initializePhase = new InitializePhase(deckManager, enemyManager, playerManager, saveDataHolder, turnEndButton);
+            var drawPhase = new DrawPhase(deckManager, handView, turnEndButton);
+            var playerPhase = new PlayerPhase(enemyManager, playerManager, turnEndButton);
+            var endPlayerPhase = new EndPlayerPhase(deckManager);
+            var enemyBuffRefreshPhase = new EnemyBuffRefreshPhase(enemyManager);
+            var enemyActionPhase = new EnemyActionPhase(enemyManager, playerManager);
+            var playerBuffRefreshPhase = new PlayerBuffRefreshPhase(playerManager, energyManager, enemyManager);
+            var endBattlePhase = new EndBattlePhase(playerManager, enemyManager, battleResultHandler, temporaryMapData);
+
+            // 初期化（遷移先フェーズの登録）
+            initializePhase.SetTransitionPhase(drawPhase);
+            drawPhase.SetTransitionPhase(playerPhase);
+            playerPhase.SetTransitionPhase(endPlayerPhase, endBattlePhase);
+            endPlayerPhase.SetTransitionPhase(enemyBuffRefreshPhase);
+            enemyBuffRefreshPhase.SetTransitionPhase(enemyActionPhase);
+            enemyActionPhase.SetTransitionPhase(playerBuffRefreshPhase, endBattlePhase);
+            playerBuffRefreshPhase.SetTransitionPhase(drawPhase);
+            // endBattlePhaseには遷移先のフェーズが存在しないのでSetTransitionPhase無し
+
+            // 初期フェーズの登録
+            currentBattlePhase = initializePhase;
+            //////////////////////////////////////////////////////////
         }
 
         private void Update()
         {
-            if (isFirstUpdate)
+            // バトルループ
+            // フェーズステートの更新処理中は自分自身を指し続け、
+            // フェーズ遷移の際に遷移先のフェーズステートを返して
+            // 次のフレームからは前のフレームで渡されたフェーズステートの更新処理を実行する。
+            // 返されるフェーズステートがnullになったらループを終了する。（このコード記載時はEndBattlePhaseのみ）
+            if (currentBattlePhase != null)
             {
-                // プレイヤーの体力値をセーブデータの値で更新する際、
-                // PlayerインスタンスのStart処理の完了を待たないといけない為、
-                // ここで一回だけＨＰの書き換え処理を行う。
-
-                // プレイヤーの体力値をセーブデータから取得
-                if (saveDataHolder != null)
-                    player.SetHealth(saveDataHolder.SaveData.currentHealth);
-                isFirstUpdate = false;
-
-                // デッキデータのクリーンナップ(シャッフルも行う)
-                deckManager.ClearDeck();
+                currentBattlePhase = currentBattlePhase.UpdatePhase();
             }
 
             // セーブデータエンティティの更新
             saveDataHolder?.SetMaxHealth(player.MaxHealth);
             saveDataHolder?.SetCurrentHealth(player.Hp);
-
-            // バトルループ
-            if (isBattleActive)
-            {
-                BattleLoop();
-            }
-        }
-
-        // バトルのフローチャートに基づき、バトル進行用の状態管理・更新
-        // ターン管理や進行をUpdate内から管理（例：状態遷移やループ）
-
-        // 簡易的なバトルステート列挙体
-        enum BattlePhase
-        {
-            InitializePhase,
-            DrawPhase,
-            UseCardPhase,
-            PlayerEndPhase,
-            PlayerBuffRefreshPhase,
-            EnemyBuffRefreshPhase,
-            EnemyActionPhase,
-            EndBattle,
-            Idle
-        }
-
-        /// <summary>
-        /// バトルループ
-        /// </summary>
-        private void BattleLoop()
-        {
-            switch (currentPhase)
-            {
-                case BattlePhase.InitializePhase:
-                    // 全てのエネミークリーチャーがStart処理を終えるまで待つ
-                    if(enemyManager.Enemies.All(e => e.IsEndStartFunc()))
-                    {
-                        // エネミーの次の行動をエネミーの頭上に表示する
-                        enemyManager.Enemies.ForEach(e => e.RefreshActionIcon());
-                        // ドローフェーズへ
-                        currentPhase = BattlePhase.DrawPhase;
-                    }
-                    break;
-
-                case BattlePhase.DrawPhase:
-                    // ドローフェーズ開始処理
-                    StartPlayerTurn();
-                    // プレイヤーカード使用フェーズへ
-                    currentPhase = BattlePhase.UseCardPhase;
-                    break;
-
-                case BattlePhase.UseCardPhase:
-                    // 死亡済みのエネミーを削除する
-                    enemyManager.RemoveDeadEnemies();
-
-                    // プレイヤーが死亡するか、エネミーが全滅していたらEndBattleフェーズに移行
-                    if (IsPlayerDead() || enemyManager.IsEnemiesWipeout())
-                    {
-                        currentPhase = BattlePhase.EndBattle;
-                    }
-                    break;
-
-                case BattlePhase.PlayerEndPhase:
-                    // プレイヤーエンドフェーズ
-                    deckManager.DiscardHandCardAll(); // 手札全捨て処理関数
-                    // エネミーの行動フェーズへ
-                    currentPhase = BattlePhase.EnemyBuffRefreshPhase;
-                    break;
-
-                case BattlePhase.EnemyBuffRefreshPhase:
-                    RefreshEnemiesBuffs();
-                    // エネミーの行動フェーズへ
-                    currentPhase = BattlePhase.EnemyActionPhase;
-                    break;
-
-                case BattlePhase.EnemyActionPhase:
-                    // 死亡済みのエネミーを削除する
-                    enemyManager.RemoveDeadEnemies();
-
-                    // プレイヤーが死亡するか、エネミーが全滅していたらEndBattleフェーズに移行
-                    if (IsPlayerDead() || enemyManager.IsEnemiesWipeout())
-                    {
-                        currentPhase = BattlePhase.EndBattle;
-                    }
-                    // エネミーの行動処理
-                    else if(EnemyAction())
-                    {
-                        // もう1ターン続行
-                        currentPhase = BattlePhase.PlayerBuffRefreshPhase;
-                    }
-                    break;
-
-                case BattlePhase.PlayerBuffRefreshPhase:
-                    // バフや状態異常のリフレッシュ処理
-                    RefreshPlayerBuffs();
-                    energyManager.RefreshEnergy();
-
-                    // エネミーの次の行動を示す
-                    enemyManager.Enemies.ForEach(e => e.RefreshActionIcon());
-
-                    currentPhase = BattlePhase.DrawPhase;
-                    break;
-
-                case BattlePhase.EndBattle:
-                    // バトル終了処理
-                    isBattleActive = false;
-                    EndBattleFactor result = EndBattleFactor.ERROR;
-                    bool playerDead = IsPlayerDead();
-                    bool enemiesWipeout = enemyManager.IsEnemiesWipeout();
-                    if (enemiesWipeout && !playerDead)
-                    {
-                        if (temporaryMapData.CurrentFloorIsFinal)
-                        {
-                            result = EndBattleFactor.GameClear;
-                        }
-                        else
-                        {
-                            result = EndBattleFactor.PlayerWin;
-                        }
-                    }
-                    else if (playerDead)
-                    {
-                        result = EndBattleFactor.PlayerLoss;
-                    }
-                    EndBattle(result);
-                    currentPhase = BattlePhase.Idle;
-                    break;
-
-                case BattlePhase.Idle:
-                default:
-                    // 何もしない
-                    break;
-            }
-        }
-
-        /// <summary>
-        /// プレイヤーターンの開始時処理
-        /// </summary>
-        private void StartPlayerTurn()
-        {
-            // プレイヤーターン開始時の処理: カードを5枚引く
-            for (int i = 0; i < 5; i++)
-                deckManager.DrawCard();
-
-            // 手札の見た目を修整
-            handView.ResetHandCardView();
-
-            // TODO：今後、他のプレイヤーターン開始処理をここに追加予定
-        }
-
-        /// <summary>
-        /// プレイヤーターン終了処理
-        /// </summary>
-        public void EndPlayerTurn(){
-            Debug.Log("ターン終了");
-            if(currentPhase == BattlePhase.UseCardPhase)
-            {
-                currentPhase = BattlePhase.PlayerEndPhase;
-            }
-        }
-
-        /// <summary>
-        /// プレイヤー死亡判定
-        /// </summary>
-        /// <returns></returns>
-        private bool IsPlayerDead()
-        {
-            Debug.Log($"プレイヤーのHP：{player.Hp}");
-            return player.Hp <= 0;
-        }
-
-        /// <summary>
-        /// プレイヤーにかかっているバフのリフレッシュ
-        /// </summary>
-        private void RefreshPlayerBuffs()
-        {
-            player.ResetBlock();
-        }
-
-        /// <summary>
-        /// エネミーにかかっているバフのリフレッシュ
-        /// </summary>
-        private void RefreshEnemiesBuffs()
-        {
-            enemyManager.Enemies.ForEach(e => e.ResetBlock());
-        }
-
-        private int currentActionEnemy = 0;
-
-        /// <summary>
-        /// エネミーの行動処理
-        /// </summary>
-        /// <returns>エネミーの行動がすべて終わったか？</returns>
-        private bool EnemyAction()
-        {
-            if (enemyManager.Enemies[currentActionEnemy].Hp == 0 || enemyManager.Enemies[currentActionEnemy].Action())
-            {
-                currentActionEnemy++;
-                if (enemyManager.Enemies.Count <= currentActionEnemy)
-                {
-                    currentActionEnemy = 0;
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        /// <summary>
-        /// バトル終了処理
-        /// </summary>
-        /// <param name="clearFlag">バトル終了要因</param>
-        private void EndBattle(EndBattleFactor clearFlag)
-        {
-            // バトルリザルト処理を呼び出す
-            battleResultHandler.EndBattle(clearFlag);
         }
     }
 }

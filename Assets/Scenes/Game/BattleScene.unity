@@ -274,12 +274,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 32c084d81f26e0f4dadbd79a419dbaa1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  handArea: {fileID: 850239253}
-  cardTemplatePrefab: {fileID: 3148922142676892650, guid: acced1113ef726c429a6840c70d75600, type: 3}
   player: {fileID: 1160299480}
-  energyManager: {fileID: 893586649}
-  battleRewardManager: {fileID: 1222614527}
-  currentPhase: 0
+  turnEndButton: {fileID: 1557600896}
 --- !u!1 &111751725
 GameObject:
   m_ObjectHideFlags: 0
@@ -1868,19 +1864,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1557600897}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 28209417}
-        m_TargetAssemblyTypeName: BattleManager, Assembly-CSharp
-        m_MethodName: EndPlayerTurn
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &1557600897
 MonoBehaviour:
   m_ObjectHideFlags: 0
