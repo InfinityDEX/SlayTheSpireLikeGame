@@ -15,21 +15,13 @@ namespace CreaturesComponent
         private float animationCurrentTime = 0;
 
         /// <summary>
-        /// アニメーション開始から斬撃が当たるまでの時間
-        /// </summary>
-        private float slashTime = 0.5f;
-
-        /// <summary>
-        /// アニメーション開始から強化魔法が適用されるまでの時間
-        /// </summary>
-        private float pumpUpTime = 0.5f;
-
-        /// <summary>
         /// 行動中かどうか
         /// </summary>
         private bool inAction = false;
 
-        // 行動パターン
+        /// <summary>
+        /// 行動パターン
+        /// </summary>
         private enum ActionPattern
         {
             Idle = 0, // 待機状態
@@ -39,35 +31,103 @@ namespace CreaturesComponent
         }
 
         [SerializeField, Header("現在の行動パターン")]
-        private ActionPattern actionPattern;
+        private ActionPattern currentActionPattern;
 
         [SerializeField, Header("戦士のアニメータ")]
         private Animator animator;
 
+        ///////////////////////////////////////////////////////////
+        // 斬撃に関するパラメータ
+        ///////////////////////////////////////////////////////////
+        [Space]
+        [Space]
+        [Header("■斬撃")]
         [SerializeField, Header("斬撃ダメージ")]
         private int slashDamage = 10;
 
+        /// <summary>
+        /// アニメーション開始から斬撃が当たるまでの時間
+        /// </summary>
+        private const float slashTime = 0.5f;
+        ///////////////////////////////////////////////////////////
+
+        ///////////////////////////////////////////////////////////
+        // 連続斬撃に関するパラメータ
+        ///////////////////////////////////////////////////////////
+        [Space]
+        [Space]
+        [Header("■連続斬撃")]
         [SerializeField, Header("連撃斬撃の回数")]
         private int consecutiveSlashCount = 3;
+
         /// <summary>
         /// 現在連撃攻撃の何回目の斬撃中か
         /// </summary>
         private int currentConsecutiveSlashCount = 1;
+        ///////////////////////////////////////////////////////////
 
+        ///////////////////////////////////////////////////////////
+        // 身体強化に関するパラメータ
+        ///////////////////////////////////////////////////////////
+        [Space]
+        [Space]
+        [Header("■身体強化")]
+        [SerializeField, Header("身体強化時に上がる筋力")]
+        private int muscleNum = 5;
+
+        /// <summary>
+        /// アニメーション開始から強化魔法が適用されるまでの時間
+        /// </summary>
+        private const float pumpUpTime = 0.5f;
+        ///////////////////////////////////////////////////////////
+
+        ///////////////////////////////////////////////////////////
+        // サウンドエフェクト
+        ///////////////////////////////////////////////////////////
+        [Space]
+        [Space]
+        [Header("■サウンドエフェクト")]
         [SerializeField, Header("斬撃音再生イベント(Wwiseイベント)")]
         private AK.Wwise.Event slashSE_Event;
 
         [SerializeField, Header("身体強化音再生イベント(Wwiseイベント)")]
         private AK.Wwise.Event pumpUpSE_Event;
+        ///////////////////////////////////////////////////////////
 
-        [SerializeField, Header("バンプアップ時に上がる筋力")]
-        private int muscleNum = 5;
+        ///////////////////////////////////////////////////////////
+        // ビジュアルエフェクト
+        ///////////////////////////////////////////////////////////
+        [Space]
+        [Space]
+        [Header("■ビジュアルエフェクト")]
+        [SerializeField, Header("斬撃エフェクト（Prefab）")]
+        private GameObject slashEffectPrefab;
+
+        [SerializeField, Header("身体強化エフェクト（Prefab）")]
+        private GameObject pumpUpEffectPrefab;
+        ///////////////////////////////////////////////////////////
+
+        ///////////////////////////////////////////////////////////
+        // アクションバッチ
+        ///////////////////////////////////////////////////////////
+        [Space]
+        [Space]
+        [Header("■アクションバッチ")]
+        [SerializeField, Header("斬撃アクションバッチ（Sprite）")]
+        private Sprite slashActionBatchSprite;
+
+        [SerializeField, Header("連続斬撃アクションバッチ（Sprite）")]
+        private Sprite consecutiveSlashActionBatchSprite;
+
+        [SerializeField, Header("身体強化アクションバッチ（Sprite）")]
+        private Sprite pumpUpActionBatchSprite;
+        ///////////////////////////////////////////////////////////
 
         private void Awake()
         {
             // ダメージを受けたときの処理をイベント処理に登録
             RegisterTakeDamageEvent(ExecuteTakeDamageAnima);
-            actionPattern = GetRandomNonIdleAction();
+            currentActionPattern = GetRandomNonIdleAction();
         }
 
         /// <summary>
@@ -84,29 +144,29 @@ namespace CreaturesComponent
         }
 
         /// <summary>
-        /// 次の行動を表すアイコンを更新する
+        /// 次の行動を表すバッチを更新する
         /// </summary>
-        public override void RefreshActionIcon()
+        public override void RefreshActionBatch()
         {
             BatchManager.ResetActionBatches();
 
             IconBatch batch = null;
-            switch (actionPattern)
+            switch (currentActionPattern)
             {
                 case ActionPattern.Slash:
-                    // 斬撃発動アイコン表示
-                    batch = BatchManager.GenerateActionBatch(1);
+                    // 斬撃発動バッチ表示
+                    batch = BatchManager.GenerateActionBatch(slashActionBatchSprite);
                     batch.effectCount = slashDamage + Muscle;
                     break;
                 case ActionPattern.ConsecutiveSlash:
-                    // 連続斬撃発動アイコン表示
-                    batch = BatchManager.GenerateActionBatch(1);
+                    // 連続斬撃発動バッチ表示
+                    batch = BatchManager.GenerateActionBatch(consecutiveSlashActionBatchSprite);
                     batch.effectCount = slashDamage + Muscle;
                     batch.ratioCount = consecutiveSlashCount;
                     break;
                 case ActionPattern.PumpUp:
-                    // 身体強化アイコン表示
-                    batch = BatchManager.GenerateActionBatch(3);
+                    // 身体強化バッチ表示
+                    batch = BatchManager.GenerateActionBatch(pumpUpActionBatchSprite);
                     break;
                 case ActionPattern.Idle:
                     break;
@@ -130,26 +190,26 @@ namespace CreaturesComponent
         /// <returns>アクションは完了したか？（まだ行動中ならfalse。アニメーションの実行等全ての処理が終わったらtrue）</returns>
         public override bool Action()
         {
-            switch (actionPattern)
+            switch (currentActionPattern)
             {
                 case ActionPattern.Slash:
                     if (Slash())
                     {
-                        actionPattern = GetRandomNonIdleAction();
+                        currentActionPattern = GetRandomNonIdleAction();
                         return true;
                     }
                     break;
                 case ActionPattern.ConsecutiveSlash:
                     if (ConsecutiveSlash())
                     {
-                        actionPattern = GetRandomNonIdleAction();
+                        currentActionPattern = GetRandomNonIdleAction();
                         return true;
                     }
                     break;
                 case ActionPattern.PumpUp:
                     if (PumpUp())
                     {
-                        actionPattern = GetRandomNonIdleAction();
+                        currentActionPattern = GetRandomNonIdleAction();
                         return true;
                     }
                     break;
@@ -183,15 +243,14 @@ namespace CreaturesComponent
                 PlayerManagerInstance.Player.TakeDamage(slashDamage + Muscle);
 
                 // ビジュアルエフェクトを生成
-                GameObject visualEffectPrefab = VisualEffectLibraryInstance.GetEffectById(0);
-                if (visualEffectPrefab != null)
+                if (slashEffectPrefab != null)
                 {
-                    GameObject ve = Instantiate(visualEffectPrefab);
+                    GameObject ve = Instantiate(slashEffectPrefab);
 
                     ve.transform.position = PlayerManagerInstance.Player.transform.position;
                 }
 
-                actionPattern = ActionPattern.Idle;
+                currentActionPattern = ActionPattern.Idle;
                 return true;
             }
             return false;
@@ -219,10 +278,9 @@ namespace CreaturesComponent
                 PlayerManagerInstance.Player.TakeDamage(slashDamage + Muscle);
 
                 // ビジュアルエフェクトを生成
-                GameObject visualEffectPrefab = VisualEffectLibraryInstance.GetEffectById(0);
-                if (visualEffectPrefab != null)
+                if (slashEffectPrefab != null)
                 {
-                    GameObject ve = Instantiate(visualEffectPrefab);
+                    GameObject ve = Instantiate(slashEffectPrefab);
 
                     ve.transform.position = PlayerManagerInstance.Player.transform.position;
                 }
@@ -232,7 +290,7 @@ namespace CreaturesComponent
                     inAction = false;
                     currentConsecutiveSlashCount = 1;
                     animator.SetBool("ConsecutiveSlash", false);
-                    actionPattern = ActionPattern.Idle;
+                    currentActionPattern = ActionPattern.Idle;
                     return true;
                 }
                 currentConsecutiveSlashCount++;
@@ -261,17 +319,16 @@ namespace CreaturesComponent
 
                 // 筋力上昇等のパラメータ強化処理
                 AddMuscle(muscleNum);
-                GameObject visualEffectPrefab = VisualEffectLibraryInstance.GetEffectById(4);
-                if (visualEffectPrefab != null)
+                if (pumpUpEffectPrefab != null)
                 {
-                    var go = Instantiate(visualEffectPrefab);
+                    var go = Instantiate(pumpUpEffectPrefab);
                     go.transform.position = transform.position;
                 }
 
 
                 if (pumpUpSE_Event != null) AudioControllerInstance.FireWwiseEvent(pumpUpSE_Event);
 
-                actionPattern = ActionPattern.Idle;
+                currentActionPattern = ActionPattern.Idle;
                 return true;
             }
             return false;

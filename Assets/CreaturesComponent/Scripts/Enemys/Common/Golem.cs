@@ -15,21 +15,13 @@ namespace CreaturesComponent
         private float animationCurrentTime = 0;
 
         /// <summary>
-        /// アニメーション開始からパンチ攻撃が実際に放たれるまでの時間
-        /// </summary>
-        private float punchTime = 0.5f;
-
-        /// <summary>
-        /// アニメーション開始から防御魔法が実際に適用されるまでの時間
-        /// </summary>
-        private float defenseTime = 0.5f;
-
-        /// <summary>
         /// 行動中かどうか
         /// </summary>
         private bool inAction = false;
 
-        // 行動パターン
+        /// <summary>
+        /// 行動パターン
+        /// </summary>
         private enum ActionPattern
         {
             Idle = 0, // 待機状態
@@ -38,28 +30,85 @@ namespace CreaturesComponent
         }
 
         [SerializeField, Header("現在の行動パターン")]
-        private ActionPattern actionPattern;
+        private ActionPattern currentActionPattern;
 
         [SerializeField, Header("ゴーレムのアニメータ")]
         private Animator animator;
 
+        ///////////////////////////////////////////////////////////
+        // パンチに関するパラメータ
+        ///////////////////////////////////////////////////////////
+        [Space]
+        [Space]
+        [Header("■パンチ")]
         [SerializeField, Header("パンチダメージ")]
         private int punchDamage = 10;
 
+        /// <summary>
+        /// アニメーション開始からパンチ攻撃が実際に放たれるまでの時間
+        /// </summary>
+        private const float punchTime = 0.5f;
+        ///////////////////////////////////////////////////////////
+
+        ///////////////////////////////////////////////////////////
+        // 防御魔法に関するパラメータ
+        ///////////////////////////////////////////////////////////
+        [Space]
+        [Space]
+        [Header("■防御魔法")]
+        [SerializeField, Header("防御魔法で全体に振りまくShield値")]
+        private int defenceShieldNum = 10;
+
+        /// <summary>
+        /// アニメーション開始から防御魔法が実際に適用されるまでの時間
+        /// </summary>
+        private const float defenseTime = 0.5f;
+        ///////////////////////////////////////////////////////////
+
+        ///////////////////////////////////////////////////////////
+        // サウンドエフェクト
+        ///////////////////////////////////////////////////////////
+        [Space]
+        [Space]
+        [Header("■サウンドエフェクト")]
         [SerializeField, Header("パンチ音再生イベント(Wwiseイベント)")]
         private AK.Wwise.Event punchSE_Event;
 
         [SerializeField, Header("防御魔法音再生イベント(Wwiseイベント)")]
         private AK.Wwise.Event defenseSE_Event;
+        ///////////////////////////////////////////////////////////
 
-        [SerializeField, Header("防御魔法で全体に振りまくShield値")]
-        private int defenceShieldNum = 10;
+        ///////////////////////////////////////////////////////////
+        // ビジュアルエフェクト
+        ///////////////////////////////////////////////////////////
+        [Space]
+        [Space]
+        [Header("■ビジュアルエフェクト")]
+        [SerializeField, Header("パンチエフェクト（Prefab）")]
+        private GameObject punchEffectPrefab;
+
+        [SerializeField, Header("防御魔法エフェクト（Prefab）")]
+        private GameObject defenseEffectPrefab;
+        ///////////////////////////////////////////////////////////
+
+        ///////////////////////////////////////////////////////////
+        // アクションバッチ
+        ///////////////////////////////////////////////////////////
+        [Space]
+        [Space]
+        [Header("■アクションバッチ")]
+        [SerializeField, Header("パンチアクションバッチ（Sprite）")]
+        private Sprite punchActionBatchSprite;
+
+        [SerializeField, Header("防御魔法アクションバッチ（Sprite）")]
+        private Sprite defenseActionBatchSprite;
+        ///////////////////////////////////////////////////////////
 
         private void Awake()
         {
             // ダメージを受けたときの処理をイベント処理に登録
             RegisterTakeDamageEvent(ExecuteTakeDamageAnima);
-            actionPattern = GetRandomNonIdleAction();
+            currentActionPattern = GetRandomNonIdleAction();
         }
 
         /// <summary>
@@ -76,23 +125,23 @@ namespace CreaturesComponent
         }
 
         /// <summary>
-        /// 次の行動を表すアイコンを更新する
+        /// 次の行動を表すバッチを更新する
         /// </summary>
-        public override void RefreshActionIcon()
+        public override void RefreshActionBatch()
         {
             BatchManager.ResetActionBatches();
 
             IconBatch batch = null;
-            switch (actionPattern)
+            switch (currentActionPattern)
             {
                 case ActionPattern.Punch:
-                    // 斬撃発動アイコン表示
-                    batch = BatchManager.GenerateActionBatch(1);
+                    // パンチ発動バッチ表示
+                    batch = BatchManager.GenerateActionBatch(punchActionBatchSprite);
                     batch.effectCount = punchDamage + Muscle;
                     break;
                 case ActionPattern.Defense:
-                    // 防御魔法発動アイコン表示
-                    batch = BatchManager.GenerateActionBatch(3);
+                    // 防御魔法発動バッチ表示
+                    batch = BatchManager.GenerateActionBatch(defenseActionBatchSprite);
                     break;
                 case ActionPattern.Idle:
                     break;
@@ -116,19 +165,19 @@ namespace CreaturesComponent
         /// <returns>アクションは完了したか？（まだ行動中ならfalse。アニメーションの実行等全ての処理が終わったらtrue）</returns>
         public override bool Action()
         {
-            switch (actionPattern)
+            switch (currentActionPattern)
             {
                 case ActionPattern.Punch:
                     if (Punch())
                     {
-                        actionPattern = GetRandomNonIdleAction();
+                        currentActionPattern = GetRandomNonIdleAction();
                         return true;
                     }
                     break;
                 case ActionPattern.Defense:
                     if (Defense())
                     {
-                        actionPattern = GetRandomNonIdleAction();
+                        currentActionPattern = GetRandomNonIdleAction();
                         return true;
                     }
                     break;
@@ -162,16 +211,15 @@ namespace CreaturesComponent
                 PlayerManagerInstance.Player.TakeDamage(punchDamage + Muscle);
 
                 // パンチエフェクトを生成
-                GameObject visualEffectPrefab = VisualEffectLibraryInstance.GetEffectById(1);
-                if (visualEffectPrefab != null)
+                if (punchEffectPrefab != null)
                 {
-                    GameObject ve = Instantiate(visualEffectPrefab);
+                    GameObject ve = Instantiate(punchEffectPrefab);
 
                     ve.transform.position = PlayerManagerInstance.Player.transform.position;
                     ve.transform.Rotate(Vector3.forward, -90);
                 }
 
-                actionPattern = ActionPattern.Idle;
+                currentActionPattern = ActionPattern.Idle;
                 return true;
             }
             return false;
@@ -202,17 +250,16 @@ namespace CreaturesComponent
                     // Shieldを付与
                     enemy.AddBlock(defenceShieldNum);
 
-                    GameObject visualEffectPrefab = VisualEffectLibraryInstance.GetEffectById(3);
-                    if (visualEffectPrefab != null)
+                    if (defenseEffectPrefab != null)
                     {
-                        var go = Instantiate(visualEffectPrefab);
+                        var go = Instantiate(defenseEffectPrefab);
                         go.transform.position = enemy.transform.position;
                     }   
                 }
 
                 if (defenseSE_Event != null) AudioControllerInstance.FireWwiseEvent(defenseSE_Event);
 
-                actionPattern = ActionPattern.Idle;
+                currentActionPattern = ActionPattern.Idle;
                 return true;
             }
             return false;

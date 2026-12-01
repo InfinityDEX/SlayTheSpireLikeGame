@@ -15,45 +15,96 @@ namespace CreaturesComponent
         private float animationCurrentTime = 0;
 
         /// <summary>
-        /// アニメーション開始から詠唱した魔法の効果が適応されるまでの時間
-        /// </summary>
-        private float castTime = 0.5f;
-
-        /// <summary>
         /// 行動中かどうか
         /// </summary>
         private bool inAction = false;
 
-        // 行動パターン
+        /// <summary>
+        /// 行動パターン
+        /// </summary>
         private enum ActionPattern
         {
-            Idle = 0,
-            CastMagic = 1,
-            Guard = 2,
+            Idle = 0, // 待機状態
+            CastMagic = 1, // 魔法攻撃
+            Guard = 2, // シールド展開
         }
+
         [SerializeField, Header("現在の行動パターン")]
-        private ActionPattern actionPattern;
+        private ActionPattern currentActionPattern;
 
         [SerializeField, Header("魔法使いのアニメータ")]
         private Animator animator;
 
+        /// <summary>
+        /// アニメーション開始から詠唱した魔法の効果が適応されるまでの時間
+        /// （魔法攻撃・シールド展開で共通）
+        /// </summary>
+        private const float castTime = 0.5f;
+
+        ///////////////////////////////////////////////////////////
+        // 魔法攻撃に関するパラメータ
+        ///////////////////////////////////////////////////////////
+        [Space]
+        [Space]
+        [Header("■魔法攻撃")]
+        [SerializeField, Header("魔法のダメージ")]
+        private int magicDamage = 10;
+        ///////////////////////////////////////////////////////////
+
+        ///////////////////////////////////////////////////////////
+        // シールド展開に関するパラメータ
+        ///////////////////////////////////////////////////////////
+        [Space]
+        [Space]
+        [Header("■シールド展開")]
+        [SerializeField, Header("シールド展開で貼るシールド数")]
+        private int activateShieldNum = 5;
+        ///////////////////////////////////////////////////////////
+
+        ///////////////////////////////////////////////////////////
+        // サウンドエフェクト
+        ///////////////////////////////////////////////////////////
+        [Space]
+        [Space]
+        [Header("■サウンドエフェクト")]
         [SerializeField, Header("魔法発動音再生イベント(Wwiseイベント)")]
         private AK.Wwise.Event magicCastSE_Event;
 
         [SerializeField, Header("シールド展開音再生イベント(Wwiseイベント)")]
         private AK.Wwise.Event activateShieldSE_Event;
+        ///////////////////////////////////////////////////////////
 
-        [SerializeField, Header("魔法のダメージ")]
-        private int magicDamage = 10;
+        ///////////////////////////////////////////////////////////
+        // ビジュアルエフェクト
+        ///////////////////////////////////////////////////////////
+        [Space]
+        [Space]
+        [Header("■ビジュアルエフェクト")]
+        [SerializeField, Header("魔法攻撃エフェクト（Prefab）")]
+        private GameObject magicCastEffectPrefab;
 
-        [SerializeField, Header("シールド展開で貼るシールド数")]
-        private int activateShieldNum = 5;
+        [SerializeField, Header("シールド展開エフェクト（Prefab）")]
+        private GameObject activateShieldEffectPrefab;
+        ///////////////////////////////////////////////////////////
+
+        ///////////////////////////////////////////////////////////
+        // アクションバッチ
+        ///////////////////////////////////////////////////////////
+        [Space]
+        [Space]
+        [Header("■アクションバッチ")]
+        [SerializeField, Header("魔法攻撃アクションバッチ（Sprite）")]
+        private Sprite magicCastActionBatchSprite;
+
+        [SerializeField, Header("シールド展開アクションバッチ（Sprite）")]
+        private Sprite activateShieldActionBatchSprite;
+        ///////////////////////////////////////////////////////////
 
         private void Awake()
         {
             // ダメージを受けたときの処理をイベント処理に登録
             RegisterTakeDamageEvent(ExecuteTakeDamageAnima);
-            actionPattern = GetRandomNonIdleAction();
+            currentActionPattern = GetRandomNonIdleAction();
         }
 
         /// <summary>
@@ -70,23 +121,23 @@ namespace CreaturesComponent
         }
 
         /// <summary>
-        /// 次の行動を表すアイコンを更新する
+        /// 次の行動を表すバッチを更新する
         /// </summary>
-        public override void RefreshActionIcon()
+        public override void RefreshActionBatch()
         {
             BatchManager.ResetActionBatches();
 
             IconBatch batch = null;
-            switch(actionPattern)
+            switch(currentActionPattern)
             {
                 case ActionPattern.CastMagic:
-                    // 魔法発動アイコン表示
-                    batch = BatchManager.GenerateActionBatch(1);
+                    // 魔法発動バッチ表示
+                    batch = BatchManager.GenerateActionBatch(magicCastActionBatchSprite);
                     batch.effectCount = magicDamage;
                     break;
                 case ActionPattern.Guard:
-                    // シールド展開アイコン表示
-                    batch = BatchManager.GenerateActionBatch(3);
+                    // シールド展開バッチ表示
+                    batch = BatchManager.GenerateActionBatch(activateShieldActionBatchSprite);
                     break;
                 case ActionPattern.Idle:
                     break;
@@ -110,19 +161,19 @@ namespace CreaturesComponent
         /// <returns>アクションは完了したか？（まだ行動中ならfalse。アニメーションの実行等全ての処理が終わったらtrue）</returns>
         public override bool Action()
         {
-            switch (actionPattern)
+            switch (currentActionPattern)
             {
                 case ActionPattern.CastMagic:
                     if (CastMagic()) 
                     {
-                        actionPattern = GetRandomNonIdleAction();
+                        currentActionPattern = GetRandomNonIdleAction();
                         return true;
                     }
                     break;
                 case ActionPattern.Guard:
                     if (ActivateShield()) 
                     {
-                        actionPattern = GetRandomNonIdleAction();
+                        currentActionPattern = GetRandomNonIdleAction();
                         return true;
                     }
                     break;
@@ -155,18 +206,15 @@ namespace CreaturesComponent
                 // プレイヤーにダメージを与える
                 PlayerManagerInstance.Player.TakeDamage(magicDamage);
                 inAction = false;
-                if(VisualEffectLibraryInstance != null)
-                {
-                    GameObject visualEffectPrefab = VisualEffectLibraryInstance.GetEffectById(2);
-                    // ビジュアルエフェクトを生成
-                    if (visualEffectPrefab != null)
-                    {
-                        GameObject ve = Instantiate(visualEffectPrefab);
 
-                        ve.transform.position = PlayerManagerInstance.Player.transform.position;
-                    }
-                    actionPattern = ActionPattern.Idle;
+                // ビジュアルエフェクトを生成
+                if (magicCastEffectPrefab != null)
+                {
+                    GameObject ve = Instantiate(magicCastEffectPrefab);
+
+                    ve.transform.position = PlayerManagerInstance.Player.transform.position;
                 }
+                currentActionPattern = ActionPattern.Idle;
                 return true;
             }
             return false;
@@ -191,20 +239,17 @@ namespace CreaturesComponent
                 if (activateShieldSE_Event != null) AudioControllerInstance.FireWwiseEvent(activateShieldSE_Event);
                 animationCurrentTime = 0;
                 inAction = false;
-                if(VisualEffectLibraryInstance != null)
+
+                // シールドを張る
+                AddBlock(activateShieldNum);
+
+                if (activateShieldEffectPrefab != null)
                 {
-                    // シールドを張る
-                    AddBlock(activateShieldNum);
-
-                    GameObject visualEffectPrefab = VisualEffectLibraryInstance.GetEffectById(3);
-                    if (visualEffectPrefab != null)
-                    {
-                        var go = Instantiate(visualEffectPrefab);
-                        go.transform.position = transform.position;
-                    }
-
-                    actionPattern = ActionPattern.Idle;
+                    var go = Instantiate(activateShieldEffectPrefab);
+                    go.transform.position = transform.position;
                 }
+
+                currentActionPattern = ActionPattern.Idle;
                 return true;
             }
             return false;

@@ -47,6 +47,25 @@ namespace CreaturesComponent
 
         [field:SerializeField, Header("バッチマネージャー")]
         public IconBatchManager BatchManager { get; private set; }
+        
+        ///////////////////////////////////////////////////////////
+        // エフェクトバッチID
+        ///////////////////////////////////////////////////////////
+        /// <summary>
+        /// ブロックアイコン
+        /// </summary>
+        private const int blockActionIconId = 0;
+
+        /// <summary>
+        /// 筋力強化アイコン
+        /// </summary>
+        private const int muscleActionIconId = 1;
+
+        /// <summary>
+        /// 弱体化アイコン
+        /// </summary>
+        private const int weakenedActionIconId = 6;
+        ///////////////////////////////////////////////////////////
 
         /// <summary>
         /// オーディオコントローラー
@@ -69,30 +88,22 @@ namespace CreaturesComponent
         protected EnemyManager EnemyManagerInstance { get; private set; }
 
         /// <summary>
-        /// ビジュアルエフェクトライブラリ
-        /// </summary>
-        protected VisualEffectLibrary VisualEffectLibraryInstance { get; private set; }
-
-        /// <summary>
         /// 初期化処理
         /// </summary>
         /// <param name="audioController">オーディオコントローラー</param>
         /// <param name="damagePopupGenerator">ダメージポップアップジェネレーター</param>
         /// <param name="playerManager">プレイヤーマネージャー</param>
         /// <param name="enemyManager">エネミーマネージャー</param>
-        /// <param name="visualEffectLibrary">ビジュアルエフェクトライブラリ</param>
         public void Init(
             AudioController audioController,
             DamagePopupGenerator damagePopupGenerator,
             PlayerManager playerManager,
-            EnemyManager enemyManager,
-            VisualEffectLibrary visualEffectLibrary)
+            EnemyManager enemyManager)
         {
             this.AudioControllerInstance = audioController;
             this.DamagePopupGeneratorInstance = damagePopupGenerator;
             this.PlayerManagerInstance = playerManager;
             this.EnemyManagerInstance = enemyManager;
-            this.VisualEffectLibraryInstance = visualEffectLibrary;
         }
 
         /// <summary>
@@ -150,7 +161,7 @@ namespace CreaturesComponent
             {
                 if(blockBatch == null)
                 {
-                    blockBatch = BatchManager.GenerateEffectBatch(0);
+                    blockBatch = BatchManager.GenerateEffectBatch(blockActionIconId);
                 }
                 blockBatch.gameObject.SetActive(true);
                 blockBatch.effectCount = Block;
@@ -168,7 +179,7 @@ namespace CreaturesComponent
             {
                 if(muscleBatch == null)
                 {
-                    muscleBatch = BatchManager.GenerateEffectBatch(1);
+                    muscleBatch = BatchManager.GenerateEffectBatch(muscleActionIconId);
                 }
                 muscleBatch.gameObject.SetActive(true);
                 muscleBatch.effectCount = Muscle;
@@ -186,7 +197,7 @@ namespace CreaturesComponent
             {
                 if(weakenedBatch == null)
                 {
-                    weakenedBatch = BatchManager.GenerateEffectBatch(6);
+                    weakenedBatch = BatchManager.GenerateEffectBatch(weakenedActionIconId);
                 }
                 weakenedBatch.gameObject.SetActive(true);
                 weakenedBatch.effectCount = Weakened;

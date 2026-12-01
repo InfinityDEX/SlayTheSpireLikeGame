@@ -16,31 +16,13 @@ namespace CreaturesComponent
         private float animationCurrentTime = 0;
 
         /// <summary>
-        /// アニメーション開始からファイアブレスが実際に放たれるまでの時間
-        /// </summary>
-        private float fireBreathTime = 0.5f;
-
-        /// <summary>
-        /// アニメーション開始から実際に飛行状態になるまでの時間
-        /// </summary>
-        private float flyTime = 0.5f;
-
-        /// <summary>
-        /// アニメーション開始から画面外まで高空飛行するまでの時間
-        /// </summary>
-        private float soarTime = 0.5f;
-
-        /// <summary>
-        /// アニメーション開始からテンペスト攻撃が発動するまでの時間
-        /// </summary>
-        private float tempestTime = 2.3f;
-
-        /// <summary>
         /// 行動中かどうか
         /// </summary>
         private bool inAction = false;
 
-        // 行動パターン
+        /// <summary>
+        /// 行動パターン
+        /// </summary>
         private enum ActionPattern
         {
             Idle = 0, // 待機状態
@@ -67,6 +49,12 @@ namespace CreaturesComponent
         [SerializeField, Header("ワイバーンのアニメータ")]
         private Animator animator;
 
+        ///////////////////////////////////////////////////////////
+        // ファイアブレスに関するパラメータ
+        ///////////////////////////////////////////////////////////
+        [Space]
+        [Space]
+        [Header("■ファイアブレス")]
         [SerializeField, Header("ファイアブレスダメージ")]
         private int fireBreathDamage = 15;
 
@@ -76,16 +64,66 @@ namespace CreaturesComponent
         [SerializeField, Header("ファイアブレス発射位置(ワイバーンの口)")]
         private Transform mouthPos;
 
-        [SerializeField, Header("テンペストダメージ")]
-        private int tempestDamage = 30;
+        /// <summary>
+        /// アニメーション開始からファイアブレスが実際に放たれるまでの時間
+        /// </summary>
+        private const float fireBreathTime = 0.5f;
+        ///////////////////////////////////////////////////////////
 
+        ///////////////////////////////////////////////////////////
+        // 飛行状態に関するパラメータ
+        ///////////////////////////////////////////////////////////
+        [Space]
+        [Space]
+        [Header("■飛行状態")]
         [SerializeField, Header("FlyからSoarに移行するまでのターン数")]
         private int turnsToSoarFromFly = 3;
+
+        [SerializeField, Header("飛行状態で何回攻撃を受けたらスタンするか")]
+        private int hitsToStunWhileFlying = 3;
+
         /// <summary>
         /// 現在の飛行ターン
         /// </summary>
         private int currentFlyTurns = 0;
 
+        /// <summary>
+        /// 飛行状態に移行してからの被ダメージ回数
+        /// </summary>
+        private int currentHitsWhileFlying = 0;
+
+        /// <summary>
+        /// アニメーション開始から実際に飛行状態になるまでの時間
+        /// </summary>
+        private const float flyTime = 0.5f;
+
+        /// <summary>
+        /// アニメーション開始から画面外まで高空飛行するまでの時間
+        /// </summary>
+        private const float soarTime = 0.5f;
+        ///////////////////////////////////////////////////////////
+
+        ///////////////////////////////////////////////////////////
+        // テンペストに関するパラメータ
+        ///////////////////////////////////////////////////////////
+        [Space]
+        [Space]
+        [Header("■テンペスト")]
+        [SerializeField, Header("テンペストダメージ")]
+        private int tempestDamage = 30;
+
+        /// <summary>
+        /// アニメーション開始からテンペスト攻撃が発動するまでの時間
+        /// </summary>
+        private const float tempestTime = 2.3f;
+        ///////////////////////////////////////////////////////////
+
+        ///////////////////////////////////////////////////////////
+        // サウンドエフェクト
+        ///////////////////////////////////////////////////////////
+        [Space]
+        [Space]
+        [Header("■サウンドエフェクト")]
         [SerializeField, Header("テンペスト音再生イベント(Wwiseイベント)")]
         private AK.Wwise.Event tempestSE_Event;
 
@@ -97,14 +135,40 @@ namespace CreaturesComponent
 
         [SerializeField, Header("気絶した時の音再生イベント(Wwiseイベント)")]
         private AK.Wwise.Event stunSE_Event;
+        ///////////////////////////////////////////////////////////
 
-        [SerializeField, Header("飛行状態で何回攻撃を受けたらスタンするか")]
-        private int hitsToStunWhileFlying = 3;
-        /// <summary>
-        /// 飛行状態に移行してからの被ダメージ回数
-        /// </summary>
-        private int currentHitsWhileFlying = 0;
+        ///////////////////////////////////////////////////////////
+        // ビジュアルエフェクト
+        ///////////////////////////////////////////////////////////
+        [Space]
+        [Space]
+        [Header("■ビジュアルエフェクト")]
+        [SerializeField, Header("ファイアブレスエフェクト（Prefab）")]
+        private GameObject fireBreathEffectPrefab;
 
+        [SerializeField, Header("テンペストエフェクト（Prefab）")]
+        private GameObject tempestEffectPrefab;
+        ///////////////////////////////////////////////////////////
+
+        ///////////////////////////////////////////////////////////
+        // アクションバッチ
+        ///////////////////////////////////////////////////////////
+        [Space]
+        [Space]
+        [Header("■アクションバッチ")]
+        [SerializeField, Header("飛行アクションバッチ（Sprite）")]
+        private Sprite flyActionBatchSprite;
+
+        [SerializeField, Header("ファイアブレスアクションバッチ（Sprite）")]
+        private Sprite fireBreathActionBatchSprite;
+
+        [SerializeField, Header("高空飛行アクションバッチ（Sprite）")]
+        private Sprite soarActionBatchSprite;
+
+        [SerializeField, Header("テンペストアクションバッチ（Sprite）")]
+        private Sprite tempestActionBatchSprite;
+        ///////////////////////////////////////////////////////////
+        
         private void Awake()
         {
             // ダメージを受けたときの処理をイベント処理に登録
@@ -146,14 +210,14 @@ namespace CreaturesComponent
                 animator.SetTrigger("Fall");
                 currentActionPattern = ActionPattern.Stun; // 次のターン行動不能
                 currentHitsWhileFlying = 0;
-                RefreshActionIcon(); // 次の行動がリセットされるので行動アイコンもリセットする
+                RefreshActionBatch(); // 次の行動がリセットされるので行動バッチもリセットする
             }
         }
 
         /// <summary>
-        /// 次の行動を表すアイコンを更新する
+        /// 次の行動を表すバッチを更新する
         /// </summary>
-        public override void RefreshActionIcon()
+        public override void RefreshActionBatch()
         {
             BatchManager.ResetActionBatches();
 
@@ -161,21 +225,21 @@ namespace CreaturesComponent
             switch (currentActionPattern)
             {
                 case ActionPattern.Fly:
-                    // 飛行発動アイコン表示
-                    batch = BatchManager.GenerateActionBatch(4);
+                    // 飛行発動バッチ表示
+                    batch = BatchManager.GenerateActionBatch(flyActionBatchSprite);
                     break;
                 case ActionPattern.FireBreath:
-                    // 斬撃発動アイコン表示
-                    batch = BatchManager.GenerateActionBatch(1);
+                    // ファイアブレス発動バッチ表示
+                    batch = BatchManager.GenerateActionBatch(fireBreathActionBatchSprite);
                     batch.effectCount = fireBreathDamage + Muscle;
                     break;
                 case ActionPattern.Soar:
-                    // 高空飛行発動アイコン表示
-                    batch = BatchManager.GenerateActionBatch(5);
+                    // 高空飛行発動バッチ表示
+                    batch = BatchManager.GenerateActionBatch(soarActionBatchSprite);
                     break;
                 case ActionPattern.Tempest:
-                    // テンペスト発動アイコン表示
-                    batch = BatchManager.GenerateActionBatch(1);
+                    // テンペスト発動バッチ表示
+                    batch = BatchManager.GenerateActionBatch(tempestActionBatchSprite);
                     batch.effectCount = tempestDamage + Muscle;
                     break;
                 case ActionPattern.Stun:
@@ -253,10 +317,9 @@ namespace CreaturesComponent
                 PlayerManagerInstance.Player.TakeDamage(fireBreathDamage + Muscle);
 
                 // ファイアブレスエフェクトを生成
-                GameObject visualEffectPrefab = VisualEffectLibraryInstance.GetEffectById(5);
-                if (visualEffectPrefab != null)
+                if (fireBreathEffectPrefab != null)
                 {
-                    GameObject ve = Instantiate(visualEffectPrefab);
+                    GameObject ve = Instantiate(fireBreathEffectPrefab);
 
                     ve.transform.parent = mouthPos;
                     ve.transform.localPosition = Vector3.zero;
@@ -296,10 +359,9 @@ namespace CreaturesComponent
                 inAction = false;
 
                 // テンペスト攻撃のエフェクトを生成
-                GameObject visualEffectPrefab = VisualEffectLibraryInstance.GetEffectById(1);
-                if (visualEffectPrefab != null)
+                if (tempestEffectPrefab != null)
                 {
-                    GameObject ve = Instantiate(visualEffectPrefab);
+                    GameObject ve = Instantiate(tempestEffectPrefab);
 
                     ve.transform.position = PlayerManagerInstance.Player.transform.position;
                     ve.transform.Rotate(Vector3.forward, -90);

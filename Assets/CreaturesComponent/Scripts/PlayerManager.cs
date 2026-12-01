@@ -26,12 +26,6 @@ namespace CreaturesComponent
         private DamagePopupGenerator damagePopupGenerator;
 
         /// <summary>
-        /// ビジュアルエフェクトライブラリ
-        /// </summary>
-        [Inject]
-        private VisualEffectLibrary visualEffectLibrary;
-
-        /// <summary>
         /// プレイヤーの登録
         /// </summary>
         /// <param name="player">プレイヤー本体</param>
@@ -41,7 +35,7 @@ namespace CreaturesComponent
             // プレイヤーの初期化
             // プレイヤーはカードを通して盤面に干渉する為、プレイヤーマネージャー及びエネミーマネージャーはnullとする。
             // (むしろDIで循環参照となってしまうのでこう記載せざるを得ない)
-            Player.Init(audioController, damagePopupGenerator, null, null, visualEffectLibrary);
+            Player.Init(audioController, damagePopupGenerator, null, null);
         }
 
         /// <summary>

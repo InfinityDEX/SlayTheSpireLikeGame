@@ -52,31 +52,23 @@ namespace CreaturesComponent
         private SaveDataHolder saveDataHolder;
 
         /// <summary>
-        /// ビジュアルエフェクトライブラリ
-        /// </summary>
-        private VisualEffectLibrary visualEffectLibrary;
-
-        /// <summary>
         /// 依存性注入
         /// </summary>
         /// <param name="audioController">オーディオコントローラー</param>
         /// <param name="damagePopupGenerator">ダメージポップアップジェネレーター</param>
         /// <param name="playerManager">プレイヤーマネージャー</param>
         /// <param name="saveDataHolder">セーブデータホルダー</param>
-        /// <param name="visualEffectLibrary">ビジュアルエフェクトライブラリ</param>
         [Inject]
         public void Init(
             AudioController audioController,
             DamagePopupGenerator damagePopupGenerator,
             PlayerManager playerManager,
-            SaveDataHolder saveDataHolder,
-            VisualEffectLibrary visualEffectLibrary)
+            SaveDataHolder saveDataHolder)
         {
             this.audioController = audioController;
             this.damagePopupGenerator = damagePopupGenerator;
             this.playerManager = playerManager;
             this.saveDataHolder = saveDataHolder;
-            this.visualEffectLibrary = visualEffectLibrary;
         }
 
         /// <summary>
@@ -88,7 +80,7 @@ namespace CreaturesComponent
             foreach (var enemyData in enemyCombinationData.enemyCombinations)
             {
                 var enemy = Instantiate(enemyData.enemyPrefab, this.transform);
-                enemy.Init(audioController, damagePopupGenerator, playerManager, this, visualEffectLibrary);
+                enemy.Init(audioController, damagePopupGenerator, playerManager, this);
                 enemy.transform.position = enemyData.spawnPosition;
                 Enemies.Add(enemy);
             }

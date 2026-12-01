@@ -98,7 +98,7 @@ namespace BattleComponent.BattleState
             if (enemyManager.Enemies.All(e => e.IsEndStartFunc()))
             {
                 // エネミーの次の行動をエネミーの頭上に表示する
-                enemyManager.Enemies.ForEach(e => e.RefreshActionIcon());
+                enemyManager.Enemies.ForEach(e => e.RefreshActionBatch());
 
                 // デッキデータのクリーンナップ(シャッフルも行う)
                 deckManager.ClearDeck();

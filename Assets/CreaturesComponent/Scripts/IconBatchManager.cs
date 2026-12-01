@@ -54,11 +54,11 @@ namespace CreaturesComponent
         /// <summary>
         /// 新しい行動バッチを追加。
         /// </summary>
-        /// <param name="batchId">バッチ画像のID</param>
+        /// <param name="iconSprite">バッチ画像</param>
         /// <returns>生成した行動バッチオブジェクト本体</returns>
-        public IconBatch GenerateActionBatch(int iconId)
+        public IconBatch GenerateActionBatch(Sprite iconSprite)
         {
-            var batch = GenerateBatch(iconId, actionBatchGroup.transform);
+            var batch = GenerateBatch(iconSprite, actionBatchGroup.transform);
             actionBatches.Add(batch);
             return batch;
         }
@@ -98,6 +98,25 @@ namespace CreaturesComponent
             if(iconSprite == null)
             {
                 Debug.LogWarning($"ID[{iconId}]のバッチ画像は登録されていません。");
+                // 何も生成せずに終了
+                return null;
+            }
+
+            return GenerateBatch(iconSprite, parent);
+        }
+
+        /// <summary>
+        /// 新しいバッチを追加
+        /// </summary>
+        /// <param name="iconSprite">バッチ画像</param>
+        /// <param name="parent">生成したバッチの親オブジェクト</param>
+        /// <returns>生成したバッチ本体</returns>
+        private IconBatch GenerateBatch(Sprite iconSprite, Transform parent)
+        {
+            // バッチ画像が設定されていなかったら
+            if (iconSprite == null)
+            {
+                Debug.LogWarning($"[{name}]のバッチ画像が設定されていません。");
                 // 何も生成せずに終了
                 return null;
             }
