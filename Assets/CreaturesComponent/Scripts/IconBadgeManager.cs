@@ -37,17 +37,17 @@ namespace CreaturesComponent
         /// <summary>
         /// 行動アイコンバッジ
         /// </summary>
-        private List<IconBadge> actionBadgees;
+        private List<IconBadge> actionBadges;
 
         /// <summary>
         /// 効果アイコンバッジ
         /// </summary>
-        private List<IconBadge> effectBadgees;
+        private List<IconBadge> effectBadges;
 
         public void Awake()
         {
-            actionBadgees = new List<IconBadge>();
-            effectBadgees = new List<IconBadge>();
+            actionBadges = new List<IconBadge>();
+            effectBadges = new List<IconBadge>();
         }
 
 
@@ -59,7 +59,7 @@ namespace CreaturesComponent
         public IconBadge GenerateActionBadge(Sprite iconSprite)
         {
             var badge = GenerateBadge(iconSprite, actionBadgeGroup.transform);
-            actionBadgees.Add(badge);
+            actionBadges.Add(badge);
             return badge;
         }
 
@@ -71,7 +71,7 @@ namespace CreaturesComponent
         public IconBadge GenerateEffectBadge(int iconId)
         {
             var badge = GenerateBadge(iconId, effectBadgeGroup.transform);
-            effectBadgees.Add(badge);
+            effectBadges.Add(badge);
             return badge;
         }
 
@@ -130,26 +130,26 @@ namespace CreaturesComponent
         /// <summary>
         /// 行動バッジを全て削除
         /// </summary>
-        public void ResetActionBadgees()
+        public void ResetActionBadges()
         {
-            ResetBadgees(actionBadgees);
+            ResetBadges(actionBadges);
         }
 
         /// <summary>
         /// 効果バッジを全て削除
         /// </summary>
-        public void ResetEffectBadgees()
+        public void ResetEffectBadges()
         {
-            ResetBadgees(effectBadgees);
+            ResetBadges(effectBadges);
         }
 
         /// <summary>
         /// 渡したリストにある全てのバッジを削除
         /// </summary>
-        /// <param name="badgees">アイコンバッジ</param>
-        private void ResetBadgees(List<IconBadge> badgees)
+        /// <param name="badges">アイコンバッジ</param>
+        private void ResetBadges(List<IconBadge> badges)
         {
-            badgees.ForEach(e => {
+            badges.ForEach(e => {
                 if(e != null)
                     Destroy(e.gameObject);
             });

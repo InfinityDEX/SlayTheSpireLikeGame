@@ -219,7 +219,7 @@ namespace CreaturesComponent
         /// </summary>
         public override void RefreshActionBadge()
         {
-            BadgeManager.ResetActionBadgees();
+            BadgeManager.ResetActionBadges();
 
             IconBadge badge = null;
             switch (currentActionPattern)
