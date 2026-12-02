@@ -1,11 +1,12 @@
+using AudioComponent;
+using CommonComponent;
+using CreaturesComponent;
+using SaveDataComponent;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using VContainer;
-using AudioComponent;
-using CreaturesComponent;
-using SaveDataComponent;
 
 namespace DungeonMapComponent
 {
@@ -263,18 +264,18 @@ namespace DungeonMapComponent
                         break; // 何もしない。
                     case MapGridInfo.FloorInfo.EnemyFloor:
                         enemyCombinationsDataGenerator.GenerateData(EnemyCombinationsDataGenerator.EnemyType.Enemy, stageData);
-                        transSceneName = "BattleScene";
+                        transSceneName = SceneNames.Battle;
                         break;
                     case MapGridInfo.FloorInfo.EliteEnemyFloor:
                         enemyCombinationsDataGenerator.GenerateData(EnemyCombinationsDataGenerator.EnemyType.EliteEnemy, stageData);
-                        transSceneName = "BattleScene";
+                        transSceneName = SceneNames.Battle;
                         break;
                     case MapGridInfo.FloorInfo.BossFloor:
                         enemyCombinationsDataGenerator.GenerateData(EnemyCombinationsDataGenerator.EnemyType.Boss, stageData);
-                        transSceneName = "BattleScene";
+                        transSceneName = SceneNames.Battle;
                         break;
                     case MapGridInfo.FloorInfo.ShopFloor:
-                        transSceneName = "StoreScene";
+                        transSceneName = SceneNames.Store;
                         break;
                 }
 

@@ -1,3 +1,4 @@
+using CommonComponent;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -16,7 +17,7 @@ namespace SceneTransitionComponent
         /// </summary>
         public void GoToTitleScene()
         {
-            SceneManager.LoadScene("TitleScene", LoadSceneMode.Single);
+            SceneManager.LoadScene(SceneNames.Title, LoadSceneMode.Single);
         }
 
         /// <summary>
@@ -24,7 +25,7 @@ namespace SceneTransitionComponent
         /// </summary>
         public void GoToMapScene()
         {
-            SceneManager.LoadScene("MapScene", LoadSceneMode.Single);
+            SceneManager.LoadScene(SceneNames.Map, LoadSceneMode.Single);
         }
     }
 }

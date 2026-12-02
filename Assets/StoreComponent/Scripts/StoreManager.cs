@@ -1,10 +1,11 @@
+using CardsComponent;
+using CommonComponent;
+using DungeonMapComponent;
+using SaveDataComponent;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using VContainer;
-using CardsComponent;
-using DungeonMapComponent;
-using SaveDataComponent;
 
 namespace StoreComponent
 {
@@ -209,7 +210,7 @@ namespace StoreComponent
 
             DeckManagerInstance.WriteDeckData(); // デッキの保存
             SaveDataHolderInstance.WriteSaveData(); // セーブデータのJson保存
-            SceneManager.LoadScene("MapScene", LoadSceneMode.Single);
+            SceneManager.LoadScene(SceneNames.Map, LoadSceneMode.Single);
         }
     }
 }

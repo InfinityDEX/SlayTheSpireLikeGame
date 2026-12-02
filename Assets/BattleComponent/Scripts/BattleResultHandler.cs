@@ -1,4 +1,5 @@
 using CardsComponent;
+using CommonComponent;
 using DungeonMapComponent;
 using SaveDataComponent;
 using System.Collections.Generic;
@@ -135,7 +136,7 @@ namespace BattleComponent
                     DeleteGameData();
 
                     // ゲームオーバーシーンに移動
-                    SceneManager.LoadScene("GameOverScene", LoadSceneMode.Additive);
+                    SceneManager.LoadScene(SceneNames.GameOver, LoadSceneMode.Additive);
                     break;
                 //////////////////////////////
                 /// プレイヤーが最終階層のボスを倒してクリアした時
@@ -145,14 +146,14 @@ namespace BattleComponent
                     DeleteGameData();
 
                     // ゲームクリアシーンに移動
-                    SceneManager.LoadScene("GameClearScene", LoadSceneMode.Additive);
+                    SceneManager.LoadScene(SceneNames.GameClear, LoadSceneMode.Additive);
                     break;
                 //////////////////////////////
                 /// エラー。適切なバトル終了フラグが割り振られていない
                 //////////////////////////////
                 case EndBattleFactor.ERROR:
                     Debug.LogError("想定外の理由によるゲームオーバーが発生しました。clearFlag: " + clearFlag);
-                    SceneManager.LoadScene("GameOverScene", LoadSceneMode.Single);
+                    SceneManager.LoadScene(SceneNames.GameOver, LoadSceneMode.Single);
                     break;
             }
         }

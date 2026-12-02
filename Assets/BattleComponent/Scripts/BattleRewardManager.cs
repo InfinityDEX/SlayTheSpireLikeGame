@@ -118,7 +118,7 @@ namespace BattleComponent
         private IEnumerator LoadMapSceneAfterDelay(float delay)
         {
             yield return new WaitForSeconds(delay);
-            SceneManager.LoadScene("MapScene", LoadSceneMode.Single);
+            SceneManager.LoadScene(SceneNames.Map, LoadSceneMode.Single);
         }
     }
 }
