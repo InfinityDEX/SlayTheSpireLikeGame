@@ -10,6 +10,11 @@ namespace BattleComponent.BattleState
     public class DrawPhase : IBattlePhase
     {
         /// <summary>
+        /// ドローフェーズで引くカードの枚数
+        /// </summary>
+        private readonly int drawCardCount;
+
+        /// <summary>
         /// デッキマネージャー
         /// </summary>
         private DeckManager deckManager;
@@ -35,14 +40,17 @@ namespace BattleComponent.BattleState
         /// <param name="deckManager">デッキマネージャー</param>
         /// <param name="handView">ハンドビュー</param>
         /// <param name="turnEndButton">ターンエンドボタン</param>
+        /// <param name="drawCardCount">ドローフェーズで引くカードの枚数</param>
         public DrawPhase(
             DeckManager deckManager,
             HandView handView,
-            Button turnEndButton)
+            Button turnEndButton,
+            int drawCardCount)
         {
             this.deckManager = deckManager;
             this.handView = handView;
             this.turnEndButton = turnEndButton;
+            this.drawCardCount = drawCardCount;
         }
 
         /// <summary>
@@ -60,8 +68,8 @@ namespace BattleComponent.BattleState
         /// <returns>次の状態</returns>
         public IBattlePhase UpdatePhase()
         {
-            // プレイヤーターン開始時の処理: カードを5枚引く
-            for (int i = 0; i < 5; i++)
+            // プレイヤーターン開始時の処理: カードを[drawCardCount]枚引く
+            for (int i = 0; i < drawCardCount; i++)
                 deckManager.DrawCard();
 
             // 手札の見た目を修正

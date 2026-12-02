@@ -22,6 +22,9 @@ namespace BattleComponent
         [SerializeField, Header("ターン終了ボタン")]
         private Button turnEndButton;
 
+        [SerializeField, Header("ドローフェーズで引くカードの枚数")]
+        private int drawCardCount = 5;
+
         /// <summary>
         /// 現在のフェーズ
         /// </summary>
@@ -124,7 +127,7 @@ namespace BattleComponent
             
             // インスタンス生成
             var initializePhase = new InitializePhase(deckManager, enemyManager, playerManager, saveDataHolder, turnEndButton);
-            var drawPhase = new DrawPhase(deckManager, handView, turnEndButton);
+            var drawPhase = new DrawPhase(deckManager, handView, turnEndButton, drawCardCount);
             var playerPhase = new PlayerPhase(enemyManager, playerManager, turnEndButton);
             var endPlayerPhase = new EndPlayerPhase(deckManager);
             var enemyBuffRefreshPhase = new EnemyBuffRefreshPhase(enemyManager);

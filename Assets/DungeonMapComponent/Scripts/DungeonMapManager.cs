@@ -63,6 +63,9 @@ namespace DungeonMapComponent
         [field: SerializeField, Header("ボスマス(終端)情報")]
         private MapGridInfo bossGridInfo;
 
+        [field: SerializeField, Header("マップからバトル・ストアへの移動をする際の待ち時間(s)")]
+        private float moveSceneWaitTime = 2.0f;
+
         /// <summary>
         /// マップのマス配置情報
         /// </summary>
@@ -287,7 +290,7 @@ namespace DungeonMapComponent
 
                     // 選択したグリッドに合わせて画面遷移する
                     audioController.FireWwiseEvent(dicisionSE_Event);
-                    StartCoroutine(LoadSceneAfterDelay(2f, transSceneName));
+                    StartCoroutine(LoadSceneAfterDelay(moveSceneWaitTime, transSceneName));
                 }
             }
 
