@@ -28,6 +28,7 @@ namespace CreaturesComponent
 
         [field:SerializeField, Header("体力値")]
         public int Hp { get; private set;} = 0;
+
         /// <summary>
         /// 最大体力
         /// </summary>
@@ -47,25 +48,6 @@ namespace CreaturesComponent
 
         [field:SerializeField, Header("バッジマネージャー")]
         public IconBadgeManager BadgeManager { get; private set; }
-        
-        ///////////////////////////////////////////////////////////
-        // エフェクトバッジID
-        ///////////////////////////////////////////////////////////
-        /// <summary>
-        /// ブロックアイコン
-        /// </summary>
-        private const int blockActionIconId = 0;
-
-        /// <summary>
-        /// 筋力強化アイコン
-        /// </summary>
-        private const int muscleActionIconId = 1;
-
-        /// <summary>
-        /// 弱体化アイコン
-        /// </summary>
-        private const int weakenedActionIconId = 6;
-        ///////////////////////////////////////////////////////////
 
         /// <summary>
         /// オーディオコントローラー
@@ -161,7 +143,7 @@ namespace CreaturesComponent
             {
                 if(blockBadge == null)
                 {
-                    blockBadge = BadgeManager.GenerateEffectBadge(blockActionIconId);
+                    blockBadge = BadgeManager.GenerateBlockEffectBadge();
                 }
                 blockBadge.gameObject.SetActive(true);
                 blockBadge.effectCount = Block;
@@ -179,7 +161,7 @@ namespace CreaturesComponent
             {
                 if(muscleBadge == null)
                 {
-                    muscleBadge = BadgeManager.GenerateEffectBadge(muscleActionIconId);
+                    muscleBadge = BadgeManager.GenerateMuscleEffectBadge();
                 }
                 muscleBadge.gameObject.SetActive(true);
                 muscleBadge.effectCount = Muscle;
@@ -197,7 +179,7 @@ namespace CreaturesComponent
             {
                 if(weakenedBadge == null)
                 {
-                    weakenedBadge = BadgeManager.GenerateEffectBadge(weakenedActionIconId);
+                    weakenedBadge = BadgeManager.GenerateWeakenedEffectBadge();
                 }
                 weakenedBadge.gameObject.SetActive(true);
                 weakenedBadge.effectCount = Weakened;
