@@ -22,8 +22,8 @@ namespace CreaturesComponent
         }    
 
         /// <summary>
-        /// 次の行動を表すバッチを更新する
+        /// 次の行動を表すバッジを更新する
         /// </summary>
-        public virtual void RefreshActionBatch() {}
+        public virtual void RefreshActionBadge() {}
     }
 }

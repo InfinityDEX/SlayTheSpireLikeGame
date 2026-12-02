@@ -108,19 +108,19 @@ namespace CreaturesComponent
         ///////////////////////////////////////////////////////////
 
         ///////////////////////////////////////////////////////////
-        // アクションバッチ
+        // アクションバッジ
         ///////////////////////////////////////////////////////////
         [Space]
         [Space]
-        [Header("■アクションバッチ")]
-        [SerializeField, Header("斬撃アクションバッチ（Sprite）")]
-        private Sprite slashActionBatchSprite;
+        [Header("■アクションバッジ")]
+        [SerializeField, Header("斬撃アクションバッジ（Sprite）")]
+        private Sprite slashActionBadgeSprite;
 
-        [SerializeField, Header("連続斬撃アクションバッチ（Sprite）")]
-        private Sprite consecutiveSlashActionBatchSprite;
+        [SerializeField, Header("連続斬撃アクションバッジ（Sprite）")]
+        private Sprite consecutiveSlashActionBadgeSprite;
 
-        [SerializeField, Header("身体強化アクションバッチ（Sprite）")]
-        private Sprite pumpUpActionBatchSprite;
+        [SerializeField, Header("身体強化アクションバッジ（Sprite）")]
+        private Sprite pumpUpActionBadgeSprite;
         ///////////////////////////////////////////////////////////
 
         private void Awake()
@@ -144,29 +144,29 @@ namespace CreaturesComponent
         }
 
         /// <summary>
-        /// 次の行動を表すバッチを更新する
+        /// 次の行動を表すバッジを更新する
         /// </summary>
-        public override void RefreshActionBatch()
+        public override void RefreshActionBadge()
         {
-            BatchManager.ResetActionBatches();
+            BadgeManager.ResetActionBadgees();
 
-            IconBatch batch = null;
+            IconBadge badge = null;
             switch (currentActionPattern)
             {
                 case ActionPattern.Slash:
-                    // 斬撃発動バッチ表示
-                    batch = BatchManager.GenerateActionBatch(slashActionBatchSprite);
-                    batch.effectCount = slashDamage + Muscle;
+                    // 斬撃発動バッジ表示
+                    badge = BadgeManager.GenerateActionBadge(slashActionBadgeSprite);
+                    badge.effectCount = slashDamage + Muscle;
                     break;
                 case ActionPattern.ConsecutiveSlash:
-                    // 連続斬撃発動バッチ表示
-                    batch = BatchManager.GenerateActionBatch(consecutiveSlashActionBatchSprite);
-                    batch.effectCount = slashDamage + Muscle;
-                    batch.ratioCount = consecutiveSlashCount;
+                    // 連続斬撃発動バッジ表示
+                    badge = BadgeManager.GenerateActionBadge(consecutiveSlashActionBadgeSprite);
+                    badge.effectCount = slashDamage + Muscle;
+                    badge.ratioCount = consecutiveSlashCount;
                     break;
                 case ActionPattern.PumpUp:
-                    // 身体強化バッチ表示
-                    batch = BatchManager.GenerateActionBatch(pumpUpActionBatchSprite);
+                    // 身体強化バッジ表示
+                    badge = BadgeManager.GenerateActionBadge(pumpUpActionBadgeSprite);
                     break;
                 case ActionPattern.Idle:
                     break;

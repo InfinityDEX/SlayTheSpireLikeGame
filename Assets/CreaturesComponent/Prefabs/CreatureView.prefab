@@ -118,9 +118,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 54cb7ec3c4d0e724bb9cec32c9bd9449, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  actionBatchGroup: {fileID: 1140106264273813621}
-  effectBatchGroup: {fileID: 7010390921333953372}
-  batchPrefab: {fileID: 601419304571002601, guid: e80cda5249c2c42459ff04e3f40a80bf, type: 3}
+  actionBadgeGroup: {fileID: 1140106264273813621}
+  effectBadgeGroup: {fileID: 7010390921333953372}
+  badgePrefab: {fileID: 601419304571002601, guid: e80cda5249c2c42459ff04e3f40a80bf, type: 3}
   iconList:
   - iconId: 0
     iconSprite: {fileID: 21300000, guid: a6fe320e938f1ac4cbfb3b272ca4a81a, type: 3}
@@ -223,7 +223,7 @@ GameObject:
   - component: {fileID: 8932200509167309994}
   - component: {fileID: 9004130747068061753}
   m_Layer: 11
-  m_Name: ActionBatchGroup
+  m_Name: ActionBadgeGroup
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -300,7 +300,7 @@ GameObject:
   - component: {fileID: 7691740990411440603}
   - component: {fileID: 2359154333834886030}
   m_Layer: 11
-  m_Name: EffectBatchGroup
+  m_Name: EffectBadgeGroup
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

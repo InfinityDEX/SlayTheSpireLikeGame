@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7782127006123635051}
   m_Layer: 11
-  m_Name: DamageBatchGeneratePoint
+  m_Name: DamageBadgeGeneratePoint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -85,8 +85,8 @@ MonoBehaviour:
   <Block>k__BackingField: 0
   <Muscle>k__BackingField: 0
   <Weakened>k__BackingField: 0
-  damageBatchGeneratePoint: {fileID: 7782127006123635051}
-  <BatchManager>k__BackingField: {fileID: 3032325467688393262}
+  damageBadgeGeneratePoint: {fileID: 7782127006123635051}
+  <BadgeManager>k__BackingField: {fileID: 3032325467688393262}
 --- !u!1001 &2094367701845799053
 PrefabInstance:
   m_ObjectHideFlags: 0

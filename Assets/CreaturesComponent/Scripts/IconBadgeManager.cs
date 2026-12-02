@@ -8,21 +8,21 @@ using UnityEditor;
 namespace CreaturesComponent
 {
     /// <summary>
-    /// アイコンバッチ管理クラス
+    /// アイコンバッジ管理クラス
     /// 
     /// アイコンの画像をIDで紐付け管理し、
-    /// IDを渡すことでアイコンバッチを生成する
+    /// IDを渡すことでアイコンバッジを生成する
     /// </summary>
-    public class IconBatchManager : MonoBehaviour
+    public class IconBadgeManager : MonoBehaviour
     {
-        [field:SerializeField, Header("行動アイコンバッチを配置するオブジェクト")]
-        private GameObject actionBatchGroup;
+        [field:SerializeField, Header("行動アイコンバッジを配置するオブジェクト")]
+        private GameObject actionBadgeGroup;
 
-        [field:SerializeField, Header("効果アイコンバッチを配置するオブジェクト")]
-        private GameObject effectBatchGroup;
+        [field:SerializeField, Header("効果アイコンバッジを配置するオブジェクト")]
+        private GameObject effectBadgeGroup;
 
-        [field:SerializeField, Header("アイコンバッチのプレハブ")]
-        private IconBatch batchPrefab;
+        [field:SerializeField, Header("アイコンバッジのプレハブ")]
+        private IconBadge badgePrefab;
 
         [System.Serializable]
         public struct IconEntry
@@ -35,53 +35,53 @@ namespace CreaturesComponent
         public List<IconEntry> iconList = new List<IconEntry>();
 
         /// <summary>
-        /// 行動アイコンバッチ
+        /// 行動アイコンバッジ
         /// </summary>
-        private List<IconBatch> actionBatches;
+        private List<IconBadge> actionBadgees;
 
         /// <summary>
-        /// 効果アイコンバッチ
+        /// 効果アイコンバッジ
         /// </summary>
-        private List<IconBatch> effectBatches;
+        private List<IconBadge> effectBadgees;
 
         public void Awake()
         {
-            actionBatches = new List<IconBatch>();
-            effectBatches = new List<IconBatch>();
+            actionBadgees = new List<IconBadge>();
+            effectBadgees = new List<IconBadge>();
         }
 
 
         /// <summary>
-        /// 新しい行動バッチを追加。
+        /// 新しい行動バッジを追加。
         /// </summary>
-        /// <param name="iconSprite">バッチ画像</param>
-        /// <returns>生成した行動バッチオブジェクト本体</returns>
-        public IconBatch GenerateActionBatch(Sprite iconSprite)
+        /// <param name="iconSprite">バッジ画像</param>
+        /// <returns>生成した行動バッジオブジェクト本体</returns>
+        public IconBadge GenerateActionBadge(Sprite iconSprite)
         {
-            var batch = GenerateBatch(iconSprite, actionBatchGroup.transform);
-            actionBatches.Add(batch);
-            return batch;
+            var badge = GenerateBadge(iconSprite, actionBadgeGroup.transform);
+            actionBadgees.Add(badge);
+            return badge;
         }
 
         /// <summary>
-        /// 新しいエフェクトバッチを追加。
+        /// 新しいエフェクトバッジを追加。
         /// </summary>
-        /// <param name="batchId">バッチ画像のID</param>
-        /// <returns>生成したエフェクトバッチオブジェクト本体</returns>
-        public IconBatch GenerateEffectBatch(int iconId)
+        /// <param name="badgeId">バッジ画像のID</param>
+        /// <returns>生成したエフェクトバッジオブジェクト本体</returns>
+        public IconBadge GenerateEffectBadge(int iconId)
         {
-            var batch = GenerateBatch(iconId, effectBatchGroup.transform);
-            effectBatches.Add(batch);
-            return batch;
+            var badge = GenerateBadge(iconId, effectBadgeGroup.transform);
+            effectBadgees.Add(badge);
+            return badge;
         }
 
         /// <summary>
-        /// 新しいバッチを追加
+        /// 新しいバッジを追加
         /// </summary>
-        /// <param name="iconId">バッチ画像のID</param>
-        /// <param name="parent">生成したバッチの親オブジェクト</param>
-        /// <returns>生成したバッチ本体</returns>
-        private IconBatch GenerateBatch(int iconId, Transform parent)
+        /// <param name="iconId">バッジ画像のID</param>
+        /// <param name="parent">生成したバッジの親オブジェクト</param>
+        /// <returns>生成したバッジ本体</returns>
+        private IconBadge GenerateBadge(int iconId, Transform parent)
         {
             // iconIdに該当するSpriteを探す
             Sprite iconSprite = null;
@@ -97,59 +97,59 @@ namespace CreaturesComponent
             // 該当するIDが見つからなかったら
             if(iconSprite == null)
             {
-                Debug.LogWarning($"ID[{iconId}]のバッチ画像は登録されていません。");
+                Debug.LogWarning($"ID[{iconId}]のバッジ画像は登録されていません。");
                 // 何も生成せずに終了
                 return null;
             }
 
-            return GenerateBatch(iconSprite, parent);
+            return GenerateBadge(iconSprite, parent);
         }
 
         /// <summary>
-        /// 新しいバッチを追加
+        /// 新しいバッジを追加
         /// </summary>
-        /// <param name="iconSprite">バッチ画像</param>
-        /// <param name="parent">生成したバッチの親オブジェクト</param>
-        /// <returns>生成したバッチ本体</returns>
-        private IconBatch GenerateBatch(Sprite iconSprite, Transform parent)
+        /// <param name="iconSprite">バッジ画像</param>
+        /// <param name="parent">生成したバッジの親オブジェクト</param>
+        /// <returns>生成したバッジ本体</returns>
+        private IconBadge GenerateBadge(Sprite iconSprite, Transform parent)
         {
-            // バッチ画像が設定されていなかったら
+            // バッジ画像が設定されていなかったら
             if (iconSprite == null)
             {
-                Debug.LogWarning($"[{name}]のバッチ画像が設定されていません。");
+                Debug.LogWarning($"[{name}]のバッジ画像が設定されていません。");
                 // 何も生成せずに終了
                 return null;
             }
 
-            IconBatch effectBatch = Instantiate(batchPrefab, parent);
+            IconBadge effectBadge = Instantiate(badgePrefab, parent);
             // Spriteを渡してセット
-            effectBatch.SetIconSprite(iconSprite);
-            return effectBatch;
+            effectBadge.SetIconSprite(iconSprite);
+            return effectBadge;
         }
 
         /// <summary>
-        /// 行動バッチを全て削除
+        /// 行動バッジを全て削除
         /// </summary>
-        public void ResetActionBatches()
+        public void ResetActionBadgees()
         {
-            ResetBatches(actionBatches);
+            ResetBadgees(actionBadgees);
         }
 
         /// <summary>
-        /// 効果バッチを全て削除
+        /// 効果バッジを全て削除
         /// </summary>
-        public void ResetEffectBatches()
+        public void ResetEffectBadgees()
         {
-            ResetBatches(effectBatches);
+            ResetBadgees(effectBadgees);
         }
 
         /// <summary>
-        /// 渡したリストにある全てのバッチを削除
+        /// 渡したリストにある全てのバッジを削除
         /// </summary>
-        /// <param name="batches">アイコンバッチ</param>
-        private void ResetBatches(List<IconBatch> batches)
+        /// <param name="badgees">アイコンバッジ</param>
+        private void ResetBadgees(List<IconBadge> badgees)
         {
-            batches.ForEach(e => {
+            badgees.ForEach(e => {
                 if(e != null)
                     Destroy(e.gameObject);
             });
@@ -161,10 +161,10 @@ namespace CreaturesComponent
 
 
     /// <summary>
-    /// IconBatchManagerエディタ拡張クラス
+    /// IconBadgeManagerエディタ拡張クラス
     /// </summary>
-    [CustomEditor(typeof(IconBatchManager))]
-    public class EffectBatchManagerEditor : Editor
+    [CustomEditor(typeof(IconBadgeManager))]
+    public class EffectBadgeManagerEditor : Editor
     {
         private SerializedProperty iconListProp;
 

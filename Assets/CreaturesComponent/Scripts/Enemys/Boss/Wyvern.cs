@@ -151,22 +151,22 @@ namespace CreaturesComponent
         ///////////////////////////////////////////////////////////
 
         ///////////////////////////////////////////////////////////
-        // アクションバッチ
+        // アクションバッジ
         ///////////////////////////////////////////////////////////
         [Space]
         [Space]
-        [Header("■アクションバッチ")]
-        [SerializeField, Header("飛行アクションバッチ（Sprite）")]
-        private Sprite flyActionBatchSprite;
+        [Header("■アクションバッジ")]
+        [SerializeField, Header("飛行アクションバッジ（Sprite）")]
+        private Sprite flyActionBadgeSprite;
 
-        [SerializeField, Header("ファイアブレスアクションバッチ（Sprite）")]
-        private Sprite fireBreathActionBatchSprite;
+        [SerializeField, Header("ファイアブレスアクションバッジ（Sprite）")]
+        private Sprite fireBreathActionBadgeSprite;
 
-        [SerializeField, Header("高空飛行アクションバッチ（Sprite）")]
-        private Sprite soarActionBatchSprite;
+        [SerializeField, Header("高空飛行アクションバッジ（Sprite）")]
+        private Sprite soarActionBadgeSprite;
 
-        [SerializeField, Header("テンペストアクションバッチ（Sprite）")]
-        private Sprite tempestActionBatchSprite;
+        [SerializeField, Header("テンペストアクションバッジ（Sprite）")]
+        private Sprite tempestActionBadgeSprite;
         ///////////////////////////////////////////////////////////
         
         private void Awake()
@@ -210,37 +210,37 @@ namespace CreaturesComponent
                 animator.SetTrigger("Fall");
                 currentActionPattern = ActionPattern.Stun; // 次のターン行動不能
                 currentHitsWhileFlying = 0;
-                RefreshActionBatch(); // 次の行動がリセットされるので行動バッチもリセットする
+                RefreshActionBadge(); // 次の行動がリセットされるので行動バッジもリセットする
             }
         }
 
         /// <summary>
-        /// 次の行動を表すバッチを更新する
+        /// 次の行動を表すバッジを更新する
         /// </summary>
-        public override void RefreshActionBatch()
+        public override void RefreshActionBadge()
         {
-            BatchManager.ResetActionBatches();
+            BadgeManager.ResetActionBadgees();
 
-            IconBatch batch = null;
+            IconBadge badge = null;
             switch (currentActionPattern)
             {
                 case ActionPattern.Fly:
-                    // 飛行発動バッチ表示
-                    batch = BatchManager.GenerateActionBatch(flyActionBatchSprite);
+                    // 飛行発動バッジ表示
+                    badge = BadgeManager.GenerateActionBadge(flyActionBadgeSprite);
                     break;
                 case ActionPattern.FireBreath:
-                    // ファイアブレス発動バッチ表示
-                    batch = BatchManager.GenerateActionBatch(fireBreathActionBatchSprite);
-                    batch.effectCount = fireBreathDamage + Muscle;
+                    // ファイアブレス発動バッジ表示
+                    badge = BadgeManager.GenerateActionBadge(fireBreathActionBadgeSprite);
+                    badge.effectCount = fireBreathDamage + Muscle;
                     break;
                 case ActionPattern.Soar:
-                    // 高空飛行発動バッチ表示
-                    batch = BatchManager.GenerateActionBatch(soarActionBatchSprite);
+                    // 高空飛行発動バッジ表示
+                    badge = BadgeManager.GenerateActionBadge(soarActionBadgeSprite);
                     break;
                 case ActionPattern.Tempest:
-                    // テンペスト発動バッチ表示
-                    batch = BatchManager.GenerateActionBatch(tempestActionBatchSprite);
-                    batch.effectCount = tempestDamage + Muscle;
+                    // テンペスト発動バッジ表示
+                    badge = BadgeManager.GenerateActionBadge(tempestActionBadgeSprite);
+                    badge.effectCount = tempestDamage + Muscle;
                     break;
                 case ActionPattern.Stun:
                     // スタン中は次の行動無し

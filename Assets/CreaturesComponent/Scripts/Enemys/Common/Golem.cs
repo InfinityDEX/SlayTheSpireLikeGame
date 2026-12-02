@@ -92,16 +92,16 @@ namespace CreaturesComponent
         ///////////////////////////////////////////////////////////
 
         ///////////////////////////////////////////////////////////
-        // アクションバッチ
+        // アクションバッジ
         ///////////////////////////////////////////////////////////
         [Space]
         [Space]
-        [Header("■アクションバッチ")]
-        [SerializeField, Header("パンチアクションバッチ（Sprite）")]
-        private Sprite punchActionBatchSprite;
+        [Header("■アクションバッジ")]
+        [SerializeField, Header("パンチアクションバッジ（Sprite）")]
+        private Sprite punchActionBadgeSprite;
 
-        [SerializeField, Header("防御魔法アクションバッチ（Sprite）")]
-        private Sprite defenseActionBatchSprite;
+        [SerializeField, Header("防御魔法アクションバッジ（Sprite）")]
+        private Sprite defenseActionBadgeSprite;
         ///////////////////////////////////////////////////////////
 
         private void Awake()
@@ -125,23 +125,23 @@ namespace CreaturesComponent
         }
 
         /// <summary>
-        /// 次の行動を表すバッチを更新する
+        /// 次の行動を表すバッジを更新する
         /// </summary>
-        public override void RefreshActionBatch()
+        public override void RefreshActionBadge()
         {
-            BatchManager.ResetActionBatches();
+            BadgeManager.ResetActionBadgees();
 
-            IconBatch batch = null;
+            IconBadge badge = null;
             switch (currentActionPattern)
             {
                 case ActionPattern.Punch:
-                    // パンチ発動バッチ表示
-                    batch = BatchManager.GenerateActionBatch(punchActionBatchSprite);
-                    batch.effectCount = punchDamage + Muscle;
+                    // パンチ発動バッジ表示
+                    badge = BadgeManager.GenerateActionBadge(punchActionBadgeSprite);
+                    badge.effectCount = punchDamage + Muscle;
                     break;
                 case ActionPattern.Defense:
-                    // 防御魔法発動バッチ表示
-                    batch = BatchManager.GenerateActionBatch(defenseActionBatchSprite);
+                    // 防御魔法発動バッジ表示
+                    badge = BadgeManager.GenerateActionBadge(defenseActionBadgeSprite);
                     break;
                 case ActionPattern.Idle:
                     break;

@@ -88,16 +88,16 @@ namespace CreaturesComponent
         ///////////////////////////////////////////////////////////
 
         ///////////////////////////////////////////////////////////
-        // アクションバッチ
+        // アクションバッジ
         ///////////////////////////////////////////////////////////
         [Space]
         [Space]
-        [Header("■アクションバッチ")]
-        [SerializeField, Header("魔法攻撃アクションバッチ（Sprite）")]
-        private Sprite magicCastActionBatchSprite;
+        [Header("■アクションバッジ")]
+        [SerializeField, Header("魔法攻撃アクションバッジ（Sprite）")]
+        private Sprite magicCastActionBadgeSprite;
 
-        [SerializeField, Header("シールド展開アクションバッチ（Sprite）")]
-        private Sprite activateShieldActionBatchSprite;
+        [SerializeField, Header("シールド展開アクションバッジ（Sprite）")]
+        private Sprite activateShieldActionBadgeSprite;
         ///////////////////////////////////////////////////////////
 
         private void Awake()
@@ -121,23 +121,23 @@ namespace CreaturesComponent
         }
 
         /// <summary>
-        /// 次の行動を表すバッチを更新する
+        /// 次の行動を表すバッジを更新する
         /// </summary>
-        public override void RefreshActionBatch()
+        public override void RefreshActionBadge()
         {
-            BatchManager.ResetActionBatches();
+            BadgeManager.ResetActionBadgees();
 
-            IconBatch batch = null;
+            IconBadge badge = null;
             switch(currentActionPattern)
             {
                 case ActionPattern.CastMagic:
-                    // 魔法発動バッチ表示
-                    batch = BatchManager.GenerateActionBatch(magicCastActionBatchSprite);
-                    batch.effectCount = magicDamage;
+                    // 魔法発動バッジ表示
+                    badge = BadgeManager.GenerateActionBadge(magicCastActionBadgeSprite);
+                    badge.effectCount = magicDamage;
                     break;
                 case ActionPattern.Guard:
-                    // シールド展開バッチ表示
-                    batch = BatchManager.GenerateActionBatch(activateShieldActionBatchSprite);
+                    // シールド展開バッジ表示
+                    badge = BadgeManager.GenerateActionBadge(activateShieldActionBadgeSprite);
                     break;
                 case ActionPattern.Idle:
                     break;

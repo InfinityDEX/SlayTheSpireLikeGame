@@ -42,14 +42,14 @@ namespace CreaturesComponent
         [field:SerializeField, Header("脆弱値")]
         public int Weakened { get; private set; } = 0;
 
-        [field:SerializeField, Header("ダメージバッチ生成位置")]
-        private Transform damageBatchGeneratePoint;
+        [field:SerializeField, Header("ダメージバッジ生成位置")]
+        private Transform damageBadgeGeneratePoint;
 
-        [field:SerializeField, Header("バッチマネージャー")]
-        public IconBatchManager BatchManager { get; private set; }
+        [field:SerializeField, Header("バッジマネージャー")]
+        public IconBadgeManager BadgeManager { get; private set; }
         
         ///////////////////////////////////////////////////////////
-        // エフェクトバッチID
+        // エフェクトバッジID
         ///////////////////////////////////////////////////////////
         /// <summary>
         /// ブロックアイコン
@@ -107,19 +107,19 @@ namespace CreaturesComponent
         }
 
         /// <summary>
-        /// ブロック値バッチ（エフェクト）
+        /// ブロック値バッジ（エフェクト）
         /// </summary>
-        private IconBatch blockBatch;
+        private IconBadge blockBadge;
 
         /// <summary>
-        /// 筋力値バッチ（エフェクト）
+        /// 筋力値バッジ（エフェクト）
         /// </summary>
-        private IconBatch muscleBatch;
+        private IconBadge muscleBadge;
 
         /// <summary>
-        /// 脆弱値バッチ（エフェクト）
+        /// 脆弱値バッジ（エフェクト）
         /// </summary>
-        private IconBatch weakenedBatch;
+        private IconBadge weakenedBadge;
 
         /// <summary>
         /// Startメソッドが終了したかどうか
@@ -152,55 +152,55 @@ namespace CreaturesComponent
             // ブロック値の更新処理
             if(Block == 0)
             {
-                if(blockBatch != null)
+                if(blockBadge != null)
                 {
-                    blockBatch.gameObject.SetActive(false);
+                    blockBadge.gameObject.SetActive(false);
                 }
             }
             else
             {
-                if(blockBatch == null)
+                if(blockBadge == null)
                 {
-                    blockBatch = BatchManager.GenerateEffectBatch(blockActionIconId);
+                    blockBadge = BadgeManager.GenerateEffectBadge(blockActionIconId);
                 }
-                blockBatch.gameObject.SetActive(true);
-                blockBatch.effectCount = Block;
+                blockBadge.gameObject.SetActive(true);
+                blockBadge.effectCount = Block;
             }
 
             // 筋力値の更新
             if(Muscle == 0)
             {
-                if(muscleBatch != null)
+                if(muscleBadge != null)
                 {
-                    muscleBatch.gameObject.SetActive(false);
+                    muscleBadge.gameObject.SetActive(false);
                 }
             }
             else
             {
-                if(muscleBatch == null)
+                if(muscleBadge == null)
                 {
-                    muscleBatch = BatchManager.GenerateEffectBatch(muscleActionIconId);
+                    muscleBadge = BadgeManager.GenerateEffectBadge(muscleActionIconId);
                 }
-                muscleBatch.gameObject.SetActive(true);
-                muscleBatch.effectCount = Muscle;
+                muscleBadge.gameObject.SetActive(true);
+                muscleBadge.effectCount = Muscle;
             }
 
             // 脆弱値の更新
             if(Weakened == 0)
             {
-                if(weakenedBatch != null)
+                if(weakenedBadge != null)
                 {
-                    weakenedBatch.gameObject.SetActive(false);
+                    weakenedBadge.gameObject.SetActive(false);
                 }
             }
             else
             {
-                if(weakenedBatch == null)
+                if(weakenedBadge == null)
                 {
-                    weakenedBatch = BatchManager.GenerateEffectBatch(weakenedActionIconId);
+                    weakenedBadge = BadgeManager.GenerateEffectBadge(weakenedActionIconId);
                 }
-                weakenedBatch.gameObject.SetActive(true);
-                weakenedBatch.effectCount = Weakened;
+                weakenedBadge.gameObject.SetActive(true);
+                weakenedBadge.effectCount = Weakened;
             }
         }
 
@@ -299,9 +299,9 @@ namespace CreaturesComponent
             }
             healthSlider.value = Hp;
             UpdateHealthText();
-            if(diff > 0 && damageBatchGeneratePoint != null)
+            if(diff > 0 && damageBadgeGeneratePoint != null)
             {
-                DamagePopupGeneratorInstance.GenerateDamagePopup(damageBatchGeneratePoint.position, diff);
+                DamagePopupGeneratorInstance.GenerateDamagePopup(damageBadgeGeneratePoint.position, diff);
             }
             TakeDamageEvents?.Invoke(damage, Hp);
         }

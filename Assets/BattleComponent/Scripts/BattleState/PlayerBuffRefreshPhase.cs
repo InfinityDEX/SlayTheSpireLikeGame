@@ -65,7 +65,7 @@ namespace BattleComponent.BattleState
             energyManager.RefreshEnergy();
 
             // エネミーの次の行動を示す
-            enemyManager.Enemies.ForEach(e => e.RefreshActionBatch());
+            enemyManager.Enemies.ForEach(e => e.RefreshActionBadge());
 
 
             // ドローフェーズへ
