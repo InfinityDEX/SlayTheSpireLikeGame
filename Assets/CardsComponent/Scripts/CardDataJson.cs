@@ -45,9 +45,9 @@ namespace CardEffect.CardDataJson
         public string CardImagePath;
 
         /// <summary>
-        /// カード使用時に再生する音声データのパス(Resourcesディレクトリからの相対パス)
+        /// カード使用時に発火するWwiseイベントの名前
         /// </summary>
-        public string CardCastSoundPath;
+        public string CardCastSoundEventName;
 
         /// <summary>
         /// カードの効果説明

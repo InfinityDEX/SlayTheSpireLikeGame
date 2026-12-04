@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 6226201337009032393}
   - component: {fileID: 8996212655304141655}
   m_Layer: 0
-  m_Name: AudioContller
+  m_Name: AudioController
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

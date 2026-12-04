@@ -1,8 +1,9 @@
+using CardsComponent;
 using System.Collections.Generic;
+using SaveDataComponent;
 using UnityEngine;
 using VContainer;
-using CardsComponent;
-using SaveDataComponent;
+using VContainer.Unity;
 
 namespace StoreComponent
 {
@@ -41,6 +42,10 @@ namespace StoreComponent
         [Inject]
         public SaveDataHolder SaveDataHolderInstance { get; private set; }
 
+        /// <summary>
+        /// オブジェクトリゾルバー（VContainer）
+        /// </summary>
+        [Inject] private IObjectResolver resolver;
 
         private void Start()
         {
@@ -117,7 +122,7 @@ namespace StoreComponent
                 // 再利用可能なオブジェクトがなければ新規で作成する
                 if(salesCardObj == null)
                 {
-                    salesCardObj = Instantiate(previewCardPrefab, transform);
+                    salesCardObj = resolver.Instantiate(previewCardPrefab, transform);
                     salesCard = salesCardObj?.GetComponent<SalesCard>(); // nullになっているはずなので、もう一度salesCardを取得しなおす。
                     if (salesCard != null) salesCards.Add(salesCard); // 新規作成した展示カードオブジェクトをオブジェクトプールに追加
                 }

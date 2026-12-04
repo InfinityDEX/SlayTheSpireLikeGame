@@ -205,7 +205,7 @@ namespace CreaturesComponent
             if (animationCurrentTime >= punchTime)
             {
                 Debug.Log("パンチ発動");
-                if (punchSE_Event != null) AudioControllerInstance.FireWwiseEvent(punchSE_Event);
+                AudioControllerInstance.FireWwiseEvent(punchSE_Event);
                 animationCurrentTime = 0;
                 inAction = false;
                 PlayerManagerInstance.Player.TakeDamage(punchDamage + Muscle);
@@ -257,7 +257,7 @@ namespace CreaturesComponent
                     }   
                 }
 
-                if (defenseSE_Event != null) AudioControllerInstance.FireWwiseEvent(defenseSE_Event);
+                AudioControllerInstance.FireWwiseEvent(defenseSE_Event);
 
                 currentActionPattern = ActionPattern.Idle;
                 return true;

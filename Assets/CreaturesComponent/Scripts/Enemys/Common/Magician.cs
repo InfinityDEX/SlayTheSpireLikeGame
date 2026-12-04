@@ -201,7 +201,7 @@ namespace CreaturesComponent
             if(animationCurrentTime >= castTime)
             {
                 Debug.Log("魔法発動");
-                if (magicCastSE_Event != null) AudioControllerInstance.FireWwiseEvent(magicCastSE_Event);
+                AudioControllerInstance.FireWwiseEvent(magicCastSE_Event);
                 animationCurrentTime = 0;
                 // プレイヤーにダメージを与える
                 PlayerManagerInstance.Player.TakeDamage(magicDamage);
@@ -236,7 +236,7 @@ namespace CreaturesComponent
             if(animationCurrentTime >= castTime)
             {
                 Debug.Log("シールド展開");
-                if (activateShieldSE_Event != null) AudioControllerInstance.FireWwiseEvent(activateShieldSE_Event);
+                AudioControllerInstance.FireWwiseEvent(activateShieldSE_Event);
                 animationCurrentTime = 0;
                 inAction = false;
 

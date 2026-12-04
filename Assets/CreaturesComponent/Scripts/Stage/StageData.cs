@@ -15,9 +15,6 @@ namespace CreaturesComponent
         [field:SerializeField, Header("ステージ名")]
         public string stageName;
 
-        [field:SerializeField, Header("このステージのバトルBGM候補")]
-        public AudioClip[] battleBgmCandidates;
-
         [field:SerializeField, Header("ノーマルエネミーの組み合わせリスト")]
         public List<EnemyCombinationData> normalEnemies;
 

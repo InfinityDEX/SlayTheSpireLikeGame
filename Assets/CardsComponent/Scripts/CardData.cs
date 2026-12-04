@@ -64,9 +64,9 @@ namespace CardsComponent
         public int VisualEffectID { get; set; } = -1;
 
         /// <summary>
-        /// カード使用時に再生する音声データ
+        /// カード使用時に発火するWwiseイベント名
         /// </summary>
-        public AudioClip CastCardSE { get; set; }
+        public string CastCardSE_Event { get; set; }
 
         /// <summary>
         /// カードの説明
@@ -110,7 +110,7 @@ namespace CardsComponent
             Type = (CardData.CardType)cardDataEntity.CardType;
             CardImage = Resources.Load<Sprite>(cardDataEntity.CardImagePath);
             VisualEffectID = cardDataEntity.VisualEffectId;
-            CastCardSE = Resources.Load<AudioClip>(cardDataEntity.CardCastSoundPath);
+            CastCardSE_Event = cardDataEntity.CardCastSoundEventName;
             CardDescription = cardDataEntity.CardDescription;
             SalesPrice = cardDataEntity.SalesPrice;
             TargetType = (CardData.Target)cardDataEntity.CardTarget;

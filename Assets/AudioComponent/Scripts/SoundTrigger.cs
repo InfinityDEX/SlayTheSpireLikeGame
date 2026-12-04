@@ -5,18 +5,15 @@ namespace AudioComponent
 {
     public class SoundTrigger : MonoBehaviour
     {
-        [field: SerializeField, Header("再生したい音声ソース")]
-        private AudioClip audioClip;
+        [SerializeField, Header("再生したいWwiseイベント")]
+        private AK.Wwise.Event wwiseEvent;
 
         [Inject]
         private AudioController audioController;
 
         public void Play()
         {
-            if (audioController != null && audioClip != null)
-            {
-                audioController.PlaySE(audioClip);
-            }
+            audioController.FireWwiseEvent(wwiseEvent);
         }
     }
 }

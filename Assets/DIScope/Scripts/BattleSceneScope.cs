@@ -12,9 +12,6 @@ namespace DIScope
 {
     public class BattleSceneScope : LifetimeScope
     {
-        [field: SerializeField, Header("オーディオコントローラー")]
-        private AudioController audioController;
-
         [field: SerializeField, Header("バトルマネージャー")]
         private BattleManager battleManager;
 
@@ -66,7 +63,6 @@ namespace DIScope
             builder.Register<BattleResultHandler>(Lifetime.Singleton).As<IBattleResultHandler>();
             builder.Register<DeckInfomation>(Lifetime.Singleton);
             builder.Register<PlayerManager>(Lifetime.Singleton);
-            builder.RegisterComponent(audioController);
             builder.RegisterComponent(battleManager);
             builder.RegisterComponent(battleRewardManager);
             builder.RegisterComponent(cardDataLibrary);

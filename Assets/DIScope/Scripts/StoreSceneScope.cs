@@ -1,9 +1,9 @@
-using UnityEngine;
-using VContainer;
-using VContainer.Unity;
 using CardsComponent;
 using GameHUDComponent;
 using StoreComponent;
+using UnityEngine;
+using VContainer;
+using VContainer.Unity;
 
 namespace DIScope
 {
@@ -29,17 +29,18 @@ namespace DIScope
 
         [field: SerializeField, Header("HUD フロアカウンター")]
         private HUDFloorNumberCounter hUDFloorNumberCounter;
+
         protected override void Configure(IContainerBuilder builder)
         {
             builder.Register<CardViewDataFactory>(Lifetime.Singleton).As<ICardDataFactory>();
             builder.Register<DeckInfomation>(Lifetime.Singleton);
-            builder.RegisterComponent<StoreManager>(storeManager);
-            builder.RegisterComponent<SalesCardManager>(saleCardManager);
-            builder.RegisterComponent<CardDataLibrary>(cardDataLibrary);
-            builder.RegisterComponent<DeckManager>(deckManager);
-            builder.RegisterComponent<HUDHealthBarController>(hUDHealthBarController);
-            builder.RegisterComponent<HUDCoinCounter>(hUDCoinCounter);
-            builder.RegisterComponent<HUDFloorNumberCounter>(hUDFloorNumberCounter);
+            builder.RegisterComponent(storeManager);
+            builder.RegisterComponent(saleCardManager);
+            builder.RegisterComponent(cardDataLibrary);
+            builder.RegisterComponent(deckManager);
+            builder.RegisterComponent(hUDHealthBarController);
+            builder.RegisterComponent(hUDCoinCounter);
+            builder.RegisterComponent(hUDFloorNumberCounter);
         }
     }
 }

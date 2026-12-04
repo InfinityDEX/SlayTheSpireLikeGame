@@ -7,6 +7,7 @@ using CardsComponent;
 using CreaturesComponent;
 using DungeonMapComponent;
 using SaveDataComponent;
+using AudioComponent;
 
 namespace DIScope
 {
@@ -23,6 +24,9 @@ namespace DIScope
 
         [field: SerializeField, Header("エネミー組み合わせデータマネージャ(prefab)")]
         private EnemyCombinationsDataManager enemyCombinationsDataManager;
+
+        [field: SerializeField, Header("オーディオコントローラー(prefab)")]
+        private AudioController audioController;
 
         protected override void Configure(IContainerBuilder builder)
         {
@@ -42,6 +46,8 @@ namespace DIScope
                 saveDataHolderInstance.gameObject.SetActive(false);
             });
             builder.RegisterComponentInNewPrefab(enemyCombinationsDataManager, Lifetime.Singleton)
+                .DontDestroyOnLoad();
+            builder.RegisterComponentInNewPrefab(audioController, Lifetime.Singleton)
                 .DontDestroyOnLoad();
         }
     }

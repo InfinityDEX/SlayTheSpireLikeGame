@@ -15,9 +15,6 @@ namespace DIScope
         [field: SerializeField, Header("ダンジョンマップマネージャー")]
         private DungeonMapManager mapManager;
 
-        [field: SerializeField, Header("オーディオコントローラー")]
-        private AudioController audioController;
-
         [field: SerializeField, Header("カードデータライブラリ")]
         private CardDataLibrary cardDataLibrary;
 
@@ -43,15 +40,14 @@ namespace DIScope
         {
             builder.Register<CardViewDataFactory>(Lifetime.Singleton).As<ICardDataFactory>();
             builder.Register<DeckInfomation>(Lifetime.Singleton);
-            builder.RegisterComponent<DungeonMapManager>(mapManager);
-            builder.RegisterComponent<AudioController>(audioController);
-            builder.RegisterComponent<DeckPailGUI>(deckCard);
-            builder.RegisterComponent<CardDataLibrary>(cardDataLibrary);
-            builder.RegisterComponent<DeckManager>(deckManager);
-            builder.RegisterComponent<EnemyCombinationsDataGenerator>(enemyCombinationsDataGenerator);
-            builder.RegisterComponent<HUDHealthBarController>(hUDHealthBarController);
-            builder.RegisterComponent<HUDCoinCounter>(hUDCoinCounter);
-            builder.RegisterComponent<HUDFloorNumberCounter>(hUDFloorNumberCounter);
+            builder.RegisterComponent(mapManager);
+            builder.RegisterComponent(deckCard);
+            builder.RegisterComponent(cardDataLibrary);
+            builder.RegisterComponent(deckManager);
+            builder.RegisterComponent(enemyCombinationsDataGenerator);
+            builder.RegisterComponent(hUDHealthBarController);
+            builder.RegisterComponent(hUDCoinCounter);
+            builder.RegisterComponent(hUDFloorNumberCounter);
         }
     }
 }

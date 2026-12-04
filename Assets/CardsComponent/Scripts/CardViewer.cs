@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
+using VContainer;
+using VContainer.Unity;
 
 namespace CardsComponent
 {
@@ -15,6 +17,11 @@ namespace CardsComponent
         private Transform cardParentTransform;
 
         private List<Card> cardInstancePool;
+
+        /// <summary>
+        /// オブジェクトリゾルバー（VContainer）
+        /// </summary>
+        [Inject] private IObjectResolver resolver;
 
         /// <summary>
         ///　ビュアーを表示する
@@ -53,7 +60,7 @@ namespace CardsComponent
                 else
                 {
                     // インスタンス生成及びセットアップ
-                    var cardObject = Instantiate(cardPrefab, cardParentTransform);
+                    var cardObject = resolver.Instantiate(cardPrefab, cardParentTransform);
                     cardInstancePool.Add(cardObject);
                     cardObject.Setup(cardData, -1);
                 }

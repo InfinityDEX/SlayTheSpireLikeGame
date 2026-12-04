@@ -145,7 +145,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cba1eb83d927c684ebeba92da314be9e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SoundTrigger
-  audioClip: {fileID: 8300000, guid: b8add9664ceb84d4486b895e15c586d5, type: 3}
+  wwiseEvent:
+    idInternal: 0
+    valueGuidInternal: 
+    WwiseObjectReference: {fileID: 11400000, guid: 62843c2a25f618d46bc8ed8be56f6eed, type: 2}
 --- !u!1 &8308508202571914585
 GameObject:
   m_ObjectHideFlags: 0

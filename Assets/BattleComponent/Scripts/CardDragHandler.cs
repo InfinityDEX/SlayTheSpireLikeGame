@@ -167,7 +167,7 @@ namespace BattleComponent
             holdCard.Play(creatures);
 
             // 音声の再生
-            audioController.PlaySE(holdCard.ThisCardData.CastCardSE);
+            audioController.FireWwiseEvent(holdCard.ThisCardData.CastCardSE_Event);
 
             // ビジュアルエフェクトを生成
             GameObject visualEffectPrefab = visualEffectLibrary.GetEffectById(holdCard.ThisCardData.VisualEffectID);

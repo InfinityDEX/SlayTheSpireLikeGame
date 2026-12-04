@@ -58,8 +58,8 @@ namespace CreaturesComponent
         [SerializeField, Header("ファイアブレスダメージ")]
         private int fireBreathDamage = 15;
 
-        [SerializeField, Header("ファイアブレス音")]
-        private AudioClip fireBreathSE;
+        [SerializeField, Header("ファイアブレス音（Wwiseイベント）")]
+        private AK.Wwise.Event fireBreathSE_Event;
 
         [SerializeField, Header("ファイアブレス発射位置(ワイバーンの口)")]
         private Transform mouthPos;
@@ -283,7 +283,7 @@ namespace CreaturesComponent
                     // スタン状態。行動シーケンスをリセットしてすぐにアクション終了
                     currentActionSequenceIndex = 0;
                     currentActionPattern = actionSequence[currentActionSequenceIndex];
-                    if (stunSE_Event != null) AudioControllerInstance.FireWwiseEvent(stunSE_Event);
+                    AudioControllerInstance.FireWwiseEvent(stunSE_Event);
                     animator.SetTrigger("StunEnd");
                     return true; // 何もしない
                 case ActionPattern.Idle:
@@ -310,8 +310,7 @@ namespace CreaturesComponent
             if (animationCurrentTime >= fireBreathTime)
             {
                 Debug.Log("ファイアブレス発動");
-
-                if (fireBreathSE != null) AudioControllerInstance.PlaySE(fireBreathSE);
+                AudioControllerInstance.FireWwiseEvent(fireBreathSE_Event);
                 animationCurrentTime = 0;
                 inAction = false;
                 PlayerManagerInstance.Player.TakeDamage(fireBreathDamage + Muscle);
@@ -353,7 +352,7 @@ namespace CreaturesComponent
             if (animationCurrentTime >= tempestTime)
             {
                 Debug.Log("テンペスト発動");
-                if (tempestSE_Event != null) AudioControllerInstance.FireWwiseEvent(tempestSE_Event);
+                AudioControllerInstance.FireWwiseEvent(tempestSE_Event);
                 PlayerManagerInstance.Player.TakeDamage(tempestDamage + Muscle);
                 animationCurrentTime = 0;
                 inAction = false;
@@ -389,7 +388,7 @@ namespace CreaturesComponent
             if (animationCurrentTime >= flyTime)
             {
                 Debug.Log("飛行発動");
-                if (flySE_Event != null) AudioControllerInstance.FireWwiseEvent(flySE_Event);
+                AudioControllerInstance.FireWwiseEvent(flySE_Event);
                 animationCurrentTime = 0;
                 inAction = false;
 
@@ -415,7 +414,7 @@ namespace CreaturesComponent
             if (animationCurrentTime >= soarTime)
             {
                 Debug.Log("高空飛行発動");
-                if (soarSE_Event != null) AudioControllerInstance.FireWwiseEvent(soarSE_Event);
+                AudioControllerInstance.FireWwiseEvent(soarSE_Event);
                 animationCurrentTime = 0;
                 inAction = false;
 

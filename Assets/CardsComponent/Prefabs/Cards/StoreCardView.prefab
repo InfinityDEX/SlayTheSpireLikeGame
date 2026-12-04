@@ -330,7 +330,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
-  m_ActiveFontFeatures: 6e72656b
+  m_ActiveFontFeatures: 6e72656bu
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -577,7 +577,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cba1eb83d927c684ebeba92da314be9e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SoundTrigger
-  audioClip: {fileID: 8300000, guid: f6abaef1e05c26b4088987d0af5afb05, type: 3}
+  wwiseEvent:
+    idInternal: 0
+    valueGuidInternal: 
+    WwiseObjectReference: {fileID: 11400000, guid: 62843c2a25f618d46bc8ed8be56f6eed, type: 2}
 --- !u!1001 &5430653376699068540
 PrefabInstance:
   m_ObjectHideFlags: 0

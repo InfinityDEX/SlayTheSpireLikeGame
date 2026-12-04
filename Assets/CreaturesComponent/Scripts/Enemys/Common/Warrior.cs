@@ -237,7 +237,7 @@ namespace CreaturesComponent
             if (animationCurrentTime >= slashTime)
             {
                 Debug.Log("斬撃発動");
-                if (slashSE_Event != null) AudioControllerInstance.FireWwiseEvent(slashSE_Event);
+                AudioControllerInstance.FireWwiseEvent(slashSE_Event);
                 animationCurrentTime = 0;
                 inAction = false;
                 PlayerManagerInstance.Player.TakeDamage(slashDamage + Muscle);
@@ -273,7 +273,7 @@ namespace CreaturesComponent
             if (animationCurrentTime >= slashTime)
             {
                 Debug.Log("斬撃発動");
-                if (slashSE_Event != null) AudioControllerInstance.FireWwiseEvent(slashSE_Event);
+                AudioControllerInstance.FireWwiseEvent(slashSE_Event);
                 animationCurrentTime = 0;
                 PlayerManagerInstance.Player.TakeDamage(slashDamage + Muscle);
 
@@ -326,7 +326,7 @@ namespace CreaturesComponent
                 }
 
 
-                if (pumpUpSE_Event != null) AudioControllerInstance.FireWwiseEvent(pumpUpSE_Event);
+                AudioControllerInstance.FireWwiseEvent(pumpUpSE_Event);
 
                 currentActionPattern = ActionPattern.Idle;
                 return true;
