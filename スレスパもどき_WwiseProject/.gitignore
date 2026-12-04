@@ -8,3 +8,6 @@
 *.wsettings
 AkWwiseProjectData.asset
 IncrementalSoundBankData.xml
+
+# Wwiseから生成されるSoundBank（ビルド成果物・素材の音声データを含むため管理しない）
+GeneratedSoundBanks/
