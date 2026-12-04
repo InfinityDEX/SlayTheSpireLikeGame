@@ -27,6 +27,17 @@
 								</Action>
 							</ChildrenList>
 						</Event>
+						<Event Name="StartStoreScene" ID="{B4CBBE46-FA4D-482F-8610-F9B6E5E3EB2A}">
+							<ChildrenList>
+								<Action Name="" ID="{939AA915-7956-4121-97EA-044BA191E34B}" ShortID="774078535">
+									<ReferenceList>
+										<Reference Name="Target">
+											<ObjectRef Name="maou_bgm_cyber19" ID="{BD5E900F-D1D3-4EF9-BCE0-0A3B68FCB71A}" WorkUnitID="{9B544A0A-796B-4511-87E0-BC69867061DA}"/>
+										</Reference>
+									</ReferenceList>
+								</Action>
+							</ChildrenList>
+						</Event>
 					</ChildrenList>
 				</Folder>
 				<Folder Name="SystemSound" ID="{94714DF7-F702-4947-995E-08E0538B84E2}" ShortID="658322777">

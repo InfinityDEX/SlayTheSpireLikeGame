@@ -45,6 +45,13 @@
 					<ObjectExclusionList/>
 					<GameSyncExclusionList/>
 				</SoundBank>
+				<SoundBank Name="StoreScene" ID="{986EC42A-5674-43B0-9557-A93CCFA3DA38}">
+					<ObjectInclusionList>
+						<ObjectRef Name="maou_bgm_cyber19" ID="{BD5E900F-D1D3-4EF9-BCE0-0A3B68FCB71A}" WorkUnitID="{9B544A0A-796B-4511-87E0-BC69867061DA}" Origin="Manual" Filter="7"/>
+					</ObjectInclusionList>
+					<ObjectExclusionList/>
+					<GameSyncExclusionList/>
+				</SoundBank>
 			</ChildrenList>
 		</WorkUnit>
 	</SoundBanks>
