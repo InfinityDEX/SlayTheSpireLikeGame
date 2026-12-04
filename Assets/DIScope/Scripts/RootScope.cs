@@ -13,11 +13,8 @@ namespace DIScope
 {
     public class RootScope : LifetimeScope
     {
-        [field: SerializeField, Header("セーブデータホルダー(prefab)")]
-        private SaveDataHolder saveDataHolder;
-
-        [field: SerializeField, Header("仮のマップデータ(prefab)")]
-        private TemporaryMapData temporaryMapData;
+        [field: SerializeField, Header("オーディオコントローラー(prefab)")]
+        private AudioController audioController;
 
         [field: SerializeField, Header("カードビュワー(prefab)")]
         private CardViewer cardViewer;
@@ -25,8 +22,11 @@ namespace DIScope
         [field: SerializeField, Header("エネミー組み合わせデータマネージャ(prefab)")]
         private EnemyCombinationsDataManager enemyCombinationsDataManager;
 
-        [field: SerializeField, Header("オーディオコントローラー(prefab)")]
-        private AudioController audioController;
+        [field: SerializeField, Header("セーブデータホルダー(prefab)")]
+        private SaveDataHolder saveDataHolder;
+
+        [field: SerializeField, Header("仮のマップデータ(prefab)")]
+        private TemporaryMapData temporaryMapData;
 
         protected override void Configure(IContainerBuilder builder)
         {
@@ -34,10 +34,8 @@ namespace DIScope
             builder.RegisterInstance<SaveDataIO>(new (folderPath, "SaveData.json")).As<ISaveDataIO>();
             builder.RegisterInstance<DeckDataIO>(new(folderPath, "DeckData.json")).As<IDeckDataIO>();
             builder.RegisterInstance<DungeonMapDataIO>(new(folderPath, "CurrentDungeonData.json")).As<IDungeonMapDataIO>();
-            builder.RegisterComponentInNewPrefab(saveDataHolder, Lifetime.Singleton)
-               .DontDestroyOnLoad();
-            builder.RegisterComponentInNewPrefab(temporaryMapData, Lifetime.Singleton)
-               .DontDestroyOnLoad();
+            builder.RegisterComponentInNewPrefab(audioController, Lifetime.Singleton)
+                .DontDestroyOnLoad();
             builder.RegisterComponentInNewPrefab(cardViewer, Lifetime.Singleton)
                 .DontDestroyOnLoad();
             builder.RegisterBuildCallback(container =>
@@ -47,8 +45,10 @@ namespace DIScope
             });
             builder.RegisterComponentInNewPrefab(enemyCombinationsDataManager, Lifetime.Singleton)
                 .DontDestroyOnLoad();
-            builder.RegisterComponentInNewPrefab(audioController, Lifetime.Singleton)
-                .DontDestroyOnLoad();
+            builder.RegisterComponentInNewPrefab(saveDataHolder, Lifetime.Singleton)
+               .DontDestroyOnLoad();
+            builder.RegisterComponentInNewPrefab(temporaryMapData, Lifetime.Singleton)
+               .DontDestroyOnLoad();
         }
     }
 }
