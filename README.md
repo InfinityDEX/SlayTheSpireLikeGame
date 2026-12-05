@@ -1,5 +1,7 @@
 # スレスパもどき
 
+[![テスト結果](https://github.com/InfinityDEX/SlayTheSpireLikeGame/actions/workflows/test.yml/badge.svg?branch=master)](https://github.com/InfinityDEX/SlayTheSpireLikeGame/actions/workflows/test.yml)
+
 技術力向上の為に作成した、Slay the Spireを参考にしたデッキ構築型ローグライクゲームのプロジェクトです。
 
 ## 操作方法
