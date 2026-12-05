@@ -27,6 +27,17 @@
 								</Action>
 							</ChildrenList>
 						</Event>
+						<Event Name="StartStoreScene" ID="{B4CBBE46-FA4D-482F-8610-F9B6E5E3EB2A}">
+							<ChildrenList>
+								<Action Name="" ID="{939AA915-7956-4121-97EA-044BA191E34B}" ShortID="774078535">
+									<ReferenceList>
+										<Reference Name="Target">
+											<ObjectRef Name="maou_bgm_cyber19" ID="{BD5E900F-D1D3-4EF9-BCE0-0A3B68FCB71A}" WorkUnitID="{9B544A0A-796B-4511-87E0-BC69867061DA}"/>
+										</Reference>
+									</ReferenceList>
+								</Action>
+							</ChildrenList>
+						</Event>
 					</ChildrenList>
 				</Folder>
 				<Folder Name="SystemSound" ID="{94714DF7-F702-4947-995E-08E0538B84E2}" ShortID="658322777">
@@ -203,6 +214,17 @@
 									<ReferenceList>
 										<Reference Name="Target">
 											<ObjectRef Name="ドラゴンの羽ばたき_HighPitch" ID="{4F9BFA99-FDB3-410D-BAEA-1939C253D9BD}" WorkUnitID="{2FB388DC-4C35-4818-828B-075D2A3228F5}"/>
+										</Reference>
+									</ReferenceList>
+								</Action>
+							</ChildrenList>
+						</Event>
+						<Event Name="Debuff_01" ID="{5483E157-C632-48D8-90CB-F3CF6D7AE912}">
+							<ChildrenList>
+								<Action Name="" ID="{50EE23CC-F058-4F0D-8AED-FC699A265367}" ShortID="590235263">
+									<ReferenceList>
+										<Reference Name="Target">
+											<ObjectRef Name="HP吸収魔法2" ID="{27951421-6795-4549-BF2A-1D30E8B5132A}" WorkUnitID="{2FB388DC-4C35-4818-828B-075D2A3228F5}"/>
 										</Reference>
 									</ReferenceList>
 								</Action>

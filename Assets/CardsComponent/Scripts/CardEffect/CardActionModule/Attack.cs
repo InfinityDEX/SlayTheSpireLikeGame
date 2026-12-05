@@ -1,4 +1,6 @@
 using CardEffect.Expressions;
+using CreaturesComponent;
+using System.Collections.Generic;
 
 namespace CardEffect.CardActionModules
 {
@@ -31,9 +33,9 @@ namespace CardEffect.CardActionModules
         /// <summary>
         /// カードの実行
         /// </summary>
-        /// <param name="target">攻撃対象</param>
+        /// <param name="targets">攻撃対象</param>
         /// <returns>null</returns>
-        public override ValueExpressionComponent Execute(Creature target)
+        public override ValueExpressionComponent Execute(IReadOnlyList<Creature> targets)
         {
             float damageVal = 0;
             if (Args[0].IsT0)
@@ -64,7 +66,10 @@ namespace CardEffect.CardActionModules
             }
 
             // 対象にダメージを与える
-            target.TakeDamage((int)damageVal + playerManager.Player.Muscle);
+            foreach (var target in targets)
+            {
+                target.TakeDamage((int)damageVal + playerManager.Player.Muscle);
+            }
 
             return null;
         }

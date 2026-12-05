@@ -2,47 +2,52 @@ using CardEffect.CardActionModules;
 using UnityEngine;
 using VContainer;
 using VContainer.Unity;
+using AudioComponent;
+using CardsComponent;
+using CreaturesComponent;
+using DungeonMapComponent;
+using GameHUDComponent;
 
-public class MapSceneScope : LifetimeScope
+namespace DIScope
 {
-    [field: SerializeField, Header("ƒ_ƒ“ƒWƒ‡ƒ“ƒ}ƒbƒvƒ}ƒl[ƒWƒƒ[")]
-    private DungeonMapManager mapManager;
-    
-    [field: SerializeField, Header("ƒI[ƒfƒBƒIƒRƒ“ƒgƒ[ƒ‰[")]
-    private AudioController audioController;
-
-    [field: SerializeField, Header("ƒJ[ƒhƒf[ƒ^ƒ‰ƒCƒuƒ‰ƒŠ")]
-    private CardDataLibrary cardDataLibrary;
-
-    [field: SerializeField, Header("ƒfƒbƒLƒ}ƒl[ƒWƒƒ[")]
-    private DeckManager deckManager;
-
-    [field: SerializeField, Header("ƒGƒlƒ~[‘g‚Ý‡‚í‚¹ƒf[ƒ^ƒWƒFƒlƒŒ[ƒ^[")]
-    private EnemyCombinationsDataGenerator enemyCombinationsDataGenerator;
-
-    [field: SerializeField, Header("HUD ‘Ì—Íƒo[ƒRƒ“ƒgƒ[ƒ‰[")]
-    private HUDHealthBarController hUDHealthBarController;
-
-    [field: SerializeField, Header("HUD ƒRƒCƒ“ƒJƒEƒ“ƒ^[")]
-    private HUDCoinCounter hUDCoinCounter;
-
-    [field: SerializeField, Header("HUD ƒtƒƒAƒJƒEƒ“ƒ^[")]
-    private HUDFloorNumberCounter hUDFloorNumberCounter;
-
-    [field: SerializeField, Header("ŽRŽDƒJƒEƒ“ƒ^[")]
-    private DrawPailGUI drawCard;
-
-    protected override void Configure(IContainerBuilder builder)
+    public class MapSceneScope : LifetimeScope
     {
-        builder.Register<CardViewDataFactory>(Lifetime.Singleton).As<ICardDataFactory>();
-        builder.RegisterComponent<DungeonMapManager>(mapManager);
-        builder.RegisterComponent<AudioController>(audioController);
-        builder.RegisterComponent<DrawPailGUI>(drawCard);
-        builder.RegisterComponent<CardDataLibrary>(cardDataLibrary);
-        builder.RegisterComponent<DeckManager>(deckManager);
-        builder.RegisterComponent<EnemyCombinationsDataGenerator>(enemyCombinationsDataGenerator);
-        builder.RegisterComponent<HUDHealthBarController>(hUDHealthBarController);
-        builder.RegisterComponent<HUDCoinCounter>(hUDCoinCounter);
-        builder.RegisterComponent<HUDFloorNumberCounter>(hUDFloorNumberCounter);
+        [field: SerializeField, Header("ã‚«ãƒ¼ãƒ‰ãƒ‡ãƒ¼ã‚¿ãƒ©ã‚¤ãƒ–ãƒ©ãƒª")]
+        private CardDataLibrary cardDataLibrary;
+
+        [field: SerializeField, Header("ãƒ‡ãƒƒã‚­ã‚«ãƒ¼ãƒ‰ãƒ“ãƒ¥ãƒ¯ãƒ¼")]
+        private DeckPailGUI deckCard;
+
+        [field: SerializeField, Header("ãƒ‡ãƒƒã‚­ãƒžãƒãƒ¼ã‚¸ãƒ£ãƒ¼")]
+        private DeckManager deckManager;
+
+        [field: SerializeField, Header("ã‚¨ãƒãƒŸãƒ¼çµ„ã¿åˆã‚ã›ãƒ‡ãƒ¼ã‚¿ã‚¸ã‚§ãƒãƒ¬ãƒ¼ã‚¿ãƒ¼")]
+        private EnemyCombinationsDataGenerator enemyCombinationsDataGenerator;
+
+        [field: SerializeField, Header("HUD ã‚³ã‚¤ãƒ³ã‚«ã‚¦ãƒ³ã‚¿ãƒ¼")]
+        private HUDCoinCounter hUDCoinCounter;
+
+        [field: SerializeField, Header("HUD ãƒ•ãƒ­ã‚¢ã‚«ã‚¦ãƒ³ã‚¿ãƒ¼")]
+        private HUDFloorNumberCounter hUDFloorNumberCounter;
+
+        [field: SerializeField, Header("HUD ä½“åŠ›ãƒãƒ¼ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©ãƒ¼")]
+        private HUDHealthBarController hUDHealthBarController;
+
+        [field: SerializeField, Header("ãƒ€ãƒ³ã‚¸ãƒ§ãƒ³ãƒžãƒƒãƒ—ãƒžãƒãƒ¼ã‚¸ãƒ£ãƒ¼")]
+        private DungeonMapManager mapManager;
+
+        protected override void Configure(IContainerBuilder builder)
+        {
+            builder.Register<CardViewDataFactory>(Lifetime.Singleton).As<ICardDataFactory>();
+            builder.Register<DeckInfomation>(Lifetime.Singleton);
+            builder.RegisterComponent(cardDataLibrary);
+            builder.RegisterComponent(deckCard);
+            builder.RegisterComponent(deckManager);
+            builder.RegisterComponent(enemyCombinationsDataGenerator);
+            builder.RegisterComponent(hUDCoinCounter);
+            builder.RegisterComponent(hUDFloorNumberCounter);
+            builder.RegisterComponent(hUDHealthBarController);
+            builder.RegisterComponent(mapManager);
+        }
     }
 }

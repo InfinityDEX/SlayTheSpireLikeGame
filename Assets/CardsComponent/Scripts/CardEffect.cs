@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using OneOf;
 using Unity.Mathematics;
+using CommonComponent;
+using CreaturesComponent;
 
 namespace CardEffect
 {
@@ -12,7 +14,7 @@ namespace CardEffect
     /// Prototype Patternで作成することで、ライブラリクラスに登録した
     /// インスタンスからパラメータを少ししたうえで自己複製できるようにする。
     /// </summary>
-    public abstract class CardActionComponent
+    public abstract class CardActionComponent : IPrototype<CardActionComponent>
     {
         /// <summary>
         /// 自己複製メソッド
@@ -38,15 +40,15 @@ namespace CardEffect
         /// <summary>
         /// 効果の実行
         /// </summary>
-        /// <param name="target">カード効果の適用対象</param>
+        /// <param name="targets">カード効果の適用対象</param>
         /// <returns>処理の結果何かしらの結果を出力できるならここで返す(例：手札を全部捨てる効果で、何枚捨てたか？等)</returns>
-        public abstract ValueExpressionComponent Execute(Creature target);
+        public abstract ValueExpressionComponent Execute(IReadOnlyList<Creature> targets);
     }
 
     /// <summary>
     /// ゲームの状態から「値」を計算して返すコンポーネントのインターフェース（例：手札の枚数、敵の数、かかっているバフデバフの値等）
     /// </summary>
-    public abstract class ValueExpressionComponent
+    public abstract class ValueExpressionComponent : IPrototype<ValueExpressionComponent>
     {
         /// <summary>
         /// 自己複製メソッド

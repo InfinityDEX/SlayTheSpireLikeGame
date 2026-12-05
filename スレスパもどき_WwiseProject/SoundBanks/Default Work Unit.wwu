@@ -30,14 +30,24 @@
 						<ObjectRef Name="ドラゴンが火を吐く" ID="{19E51220-3F7B-4069-AE2B-AD2C348032BF}" WorkUnitID="{2FB388DC-4C35-4818-828B-075D2A3228F5}" Origin="Manual" Filter="7"/>
 						<ObjectRef Name="翼竜の鳴き声1" ID="{23A33728-7DBC-4085-8D8E-57F8D71730FD}" WorkUnitID="{2FB388DC-4C35-4818-828B-075D2A3228F5}" Origin="Manual" Filter="7"/>
 						<ObjectRef Name="Wind-Synthetic02-6" ID="{DDA4D0F8-C34E-41BF-A0FB-B56DE6C7134E}" WorkUnitID="{2FB388DC-4C35-4818-828B-075D2A3228F5}" Origin="Manual" Filter="7"/>
+						<ObjectRef Name="HP吸収魔法2" ID="{27951421-6795-4549-BF2A-1D30E8B5132A}" WorkUnitID="{2FB388DC-4C35-4818-828B-075D2A3228F5}" Origin="Manual" Filter="7"/>
 						<ObjectRef Name="se_magic_effect12" ID="{80348442-43AE-479A-81EB-1EB0C2AAB099}" WorkUnitID="{2FB388DC-4C35-4818-828B-075D2A3228F5}" Origin="Manual" Filter="7"/>
 						<ObjectRef Name="パワーチャージ" ID="{B0A54C8F-B074-498E-929E-8836B6608778}" WorkUnitID="{2FB388DC-4C35-4818-828B-075D2A3228F5}" Origin="Manual" Filter="7"/>
 						<ObjectRef Name="Cut01-1" ID="{C6EE8035-E16A-4A63-B680-78E0824053A0}" WorkUnitID="{2FB388DC-4C35-4818-828B-075D2A3228F5}" Origin="Manual" Filter="7"/>
 						<ObjectRef Name="ドラゴンの羽ばたき" ID="{B392543B-6B5B-4B01-9AEA-C370A41CA6F2}" WorkUnitID="{2FB388DC-4C35-4818-828B-075D2A3228F5}" Origin="Manual" Filter="7"/>
+						<ObjectRef Name="HP吸収魔法1" ID="{BFF1AAE3-3BF7-4B78-8425-72C61899ED68}" WorkUnitID="{2FB388DC-4C35-4818-828B-075D2A3228F5}" Origin="Manual" Filter="7"/>
 						<ObjectRef Name="倒れる" ID="{A91036F8-E599-4BDD-8AA9-7BC71270701B}" WorkUnitID="{2FB388DC-4C35-4818-828B-075D2A3228F5}" Origin="Manual" Filter="7"/>
 						<ObjectRef Name="ステータス上昇魔法2" ID="{47234CD8-3F8E-4D49-BAFF-966D5ECE170D}" WorkUnitID="{2FB388DC-4C35-4818-828B-075D2A3228F5}" Origin="Manual" Filter="7"/>
+						<ObjectRef Name="毒魔法1" ID="{B1BD9230-CFBD-4D8C-A763-11218FD2FF78}" WorkUnitID="{2FB388DC-4C35-4818-828B-075D2A3228F5}" Origin="Manual" Filter="7"/>
 						<ObjectRef Name="Hit-Punch09-3_Low_" ID="{411C0C30-C720-4E40-815D-F2B16774DBF1}" WorkUnitID="{2FB388DC-4C35-4818-828B-075D2A3228F5}" Origin="Manual" Filter="7"/>
 						<ObjectRef Name="Explosion04-1_Short_" ID="{17F61A7B-3849-4E53-B1A3-3FA4F1B11A8E}" WorkUnitID="{2FB388DC-4C35-4818-828B-075D2A3228F5}" Origin="Manual" Filter="7"/>
+					</ObjectInclusionList>
+					<ObjectExclusionList/>
+					<GameSyncExclusionList/>
+				</SoundBank>
+				<SoundBank Name="StoreScene" ID="{986EC42A-5674-43B0-9557-A93CCFA3DA38}">
+					<ObjectInclusionList>
+						<ObjectRef Name="maou_bgm_cyber19" ID="{BD5E900F-D1D3-4EF9-BCE0-0A3B68FCB71A}" WorkUnitID="{9B544A0A-796B-4511-87E0-BC69867061DA}" Origin="Manual" Filter="7"/>
 					</ObjectInclusionList>
 					<ObjectExclusionList/>
 					<GameSyncExclusionList/>

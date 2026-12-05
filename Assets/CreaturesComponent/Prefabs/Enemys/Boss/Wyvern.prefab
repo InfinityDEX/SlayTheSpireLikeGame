@@ -256,15 +256,19 @@ MonoBehaviour:
   <Block>k__BackingField: 0
   <Muscle>k__BackingField: 0
   <Weakened>k__BackingField: 0
-  damageBatchGeneratePoint: {fileID: 1633588442328798868}
-  <BatchManager>k__BackingField: {fileID: 3095019635502937098}
+  damageBadgeGeneratePoint: {fileID: 1633588442328798868}
+  <BadgeManager>k__BackingField: {fileID: 3095019635502937098}
   currentActionPattern: 0
   animator: {fileID: 8415566927299277154}
   fireBreathDamage: 15
-  fireBreathSE: {fileID: 8300000, guid: 1ade78151e0e60241b10f64aa5e864c6, type: 3}
+  fireBreathSE_Event:
+    idInternal: 0
+    valueGuidInternal: 
+    WwiseObjectReference: {fileID: 11400000, guid: 909ebd8ef7c4a3a47a467c556a396e9b, type: 2}
   mouthPos: {fileID: 3643240136814454002}
-  tempestDamage: 30
   turnsToSoarFromFly: 3
+  hitsToStunWhileFlying: 3
+  tempestDamage: 30
   tempestSE_Event:
     idInternal: 0
     valueGuidInternal: 
@@ -281,7 +285,12 @@ MonoBehaviour:
     idInternal: 0
     valueGuidInternal: 
     WwiseObjectReference: {fileID: 11400000, guid: d002747579dbbaf48b0f01411bbd649d, type: 2}
-  hitsToStunWhileFlying: 3
+  fireBreathEffectPrefab: {fileID: 4293301734836629917, guid: 042585984bfbe0443b62e8af5bf3c2d9, type: 3}
+  tempestEffectPrefab: {fileID: 6760517459420999726, guid: 6340f1d17259b0c4696bf0be5781d9b8, type: 3}
+  flyActionBadgeSprite: {fileID: 21300000, guid: 0802def46d35cf2468594bb024f427f5, type: 3}
+  fireBreathActionBadgeSprite: {fileID: 21300000, guid: de42192a5c3dd7942bf9be0347c4d216, type: 3}
+  soarActionBadgeSprite: {fileID: 21300000, guid: 9c7f0e62bd9b42b478cf074a8898b5e2, type: 3}
+  tempestActionBadgeSprite: {fileID: 21300000, guid: de42192a5c3dd7942bf9be0347c4d216, type: 3}
 --- !u!114 &7431162557611166924 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7907517925407575149, guid: 1b5fbfb8340a26143bd37fed13bff2d2, type: 3}

@@ -1,83 +1,106 @@
+using CardsComponent;
+using CommonComponent;
+using DungeonMapComponent;
+using SaveDataComponent;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using VContainer;
 
-/// <summary>
-/// ストア内で実行できるアクションを管理するクラス
-/// </summary>
-public class StoreManager : MonoBehaviour
+namespace StoreComponent
 {
-    [field: SerializeField, Header("体力回復料金")]
-    private int recoveryPrice;
-
-    [field: SerializeField, Header("カードアップグレード料金")]
-    private int cardUpgradePrice;
-
-    [field: SerializeField, Header("カード除去料金")]
-    private int cardDeletePrice;
-
-    [field: SerializeField, Header("販売カード入れ替え料金")]
-    private int changeCardLineupPrice;
-
     /// <summary>
-    /// 販売カード管理クラス
+    /// ストア内で実行できるアクションを管理するクラス
     /// </summary>
-    [Inject]
-    private SalesCardManager salesCardManager;
-
-    /// <summary>
-    /// カードビュワー
-    /// </summary>
-    [Inject]
-    private CardViewer cardViewer;
-
-    /// <summary>
-    /// 仮のマップデータ
-    /// </summary>
-    [Inject]
-    private TemporaryMapData temporaryMapData;
-
-    /// <summary>
-    /// カードデータライブラリ
-    /// </summary>
-    [Inject]
-    public CardDataLibrary CardDataLibraryInstance { get; private set; }
-
-    /// <summary>
-    /// デッキマネージャー
-    /// </summary>
-    [Inject]
-    public DeckManager DeckManagerInstance { get; private set; }
-
-    /// <summary>
-    /// セーブデータホルダー
-    /// </summary>
-    [Inject]
-    public SaveDataHolder SaveDataHolderInstance { get; private set; }
-
-    /// <summary>
-    /// 体力全回復
-    /// </summary>
-    public void FullRecovery()
+    public class StoreManager : MonoBehaviour
     {
-        if (SaveDataHolderInstance != null)
+        [field: SerializeField, Header("体力回復料金")]
+        private int recoveryPrice;
+
+        [field: SerializeField, Header("カードアップグレード料金")]
+        private int cardUpgradePrice;
+
+        [field: SerializeField, Header("カード除去料金")]
+        private int cardDeletePrice;
+
+        [field: SerializeField, Header("販売カード入れ替え料金")]
+        private int changeCardLineupPrice;
+
+        /// <summary>
+        /// 販売カード管理クラス
+        /// </summary>
+        private SalesCardManager salesCardManager;
+
+        /// <summary>
+        /// カードビュワー
+        /// </summary>
+        private CardViewer cardViewer;
+
+        /// <summary>
+        /// 仮のマップデータ
+        /// </summary>
+        private TemporaryMapData temporaryMapData;
+
+        /// <summary>
+        /// カードデータライブラリ
+        /// </summary>
+        public CardDataLibrary CardDataLibraryInstance { get; private set; }
+
+        /// <summary>
+        /// デッキマネージャー
+        /// </summary>
+        public DeckManager DeckManagerInstance { get; private set; }
+
+        /// <summary>
+        /// 依存性注入
+        /// </summary>
+        /// <param name="salesCardManager">販売カードマネージャー</param>
+        /// <param name="cardViewer">カードビュワー</param>
+        /// <param name="temporaryMapData">仮のマップデータ</param>
+        /// <param name="CardDataLibraryInstance">カードデータライブラリ</param>
+        /// <param name="DeckManagerInstance">デッキマネージャー</param>
+        [Inject]
+        public void Init(SalesCardManager salesCardManager,
+            CardViewer cardViewer,
+            TemporaryMapData temporaryMapData,
+            CardDataLibrary CardDataLibraryInstance,
+            DeckManager DeckManagerInstance)
         {
-            if (SaveDataHolderInstance.UseMoney(recoveryPrice) == true)
+            this.salesCardManager = salesCardManager;
+            this.cardViewer = cardViewer;
+            this.temporaryMapData = temporaryMapData;
+            this.CardDataLibraryInstance = CardDataLibraryInstance;
+            this.DeckManagerInstance = DeckManagerInstance;
+        }
+
+        /// <summary>
+        /// セーブデータホルダー
+        /// </summary>
+        [Inject]
+        public SaveDataHolder SaveDataHolderInstance { get; private set; }
+
+        /// <summary>
+        /// 体力全回復
+        /// </summary>
+        public void FullRecovery()
+        {
+            // 支払いが可能か確認
+            if (SaveDataHolderInstance.CanAfford(recoveryPrice))
             {
+                // 体力回復
                 SaveDataHolderInstance.FullRecovery();
+
+                // 支払処理
+                SaveDataHolderInstance.UseMoney(recoveryPrice);
             }
         }
-    }
 
-    /// <summary>
-    /// カード強化メニューを開く
-    /// </summary>
-    public void CardUpgradeMenuOpen()
-    {
-        if (SaveDataHolderInstance != null && DeckManagerInstance != null && CardDataLibraryInstance != null && cardViewer != null)
+        /// <summary>
+        /// カード強化メニューを開く
+        /// </summary>
+        public void CardUpgradeMenuOpen()
         {
-            DeckManagerInstance.OpenDrawPileView();
+            DeckManagerInstance.OpenUnUpgradeDeckListView();
             var cardList = cardViewer.GetActiveCards();
             foreach (var card in cardList)
             {
@@ -85,6 +108,10 @@ public class StoreManager : MonoBehaviour
                 if (controller != null)
                 {
                     controller.EnableButton();
+
+                    // RegisterOnClickListenerでもリセットはしているが、continueで呼び出されない可能性もあるので、
+                    // 二重にはなるが先にリセットする
+                    controller.ResetOnClickListener();
 
                     // アップグレード済みのカードは、オーバーレイボタンは表示するが、非活性状態で表示して選択できないことを明示する。
                     if (card.ThisCardData.IsUpgraded)
@@ -99,31 +126,29 @@ public class StoreManager : MonoBehaviour
 
                     controller.RegisterOnClickListener(() =>
                     {
-                        // 強化料金が支払えるか確認する。
-                        if (SaveDataHolderInstance.UseMoney(cardUpgradePrice) == false)
+                        // 強化料金が支払えるか確認する
+                        if (SaveDataHolderInstance.CanAfford(cardUpgradePrice))
                         {
-                            // 払えないのであれば何もしない。
-                            return;
-                        }
-                        // 選択したカードのカードIDと最初に一致したカードをアップグレードする
-                        DeckManagerInstance.UpgradeCard(card.ThisCardData);
+                            // 選択したカードのカードIDと最初に一致したカードをアップグレードする
+                            DeckManagerInstance.UpgradeCard(card.ThisCardData);
 
-                        // 強化が済んだらビュワーを非表示にする
-                        cardViewer.DisableViewer();
+                            // 強化が済んだらビュワーを非表示にする
+                            cardViewer.DisableViewer();
+
+                            // 全て終わったら支払処理
+                            SaveDataHolderInstance.UseMoney(cardUpgradePrice);
+                        }
                     });
                 }
             }
         }
-    }
 
-    /// <summary>
-    /// カード除去メニューを開く
-    /// </summary>
-    public void CardDeleteMenuOpen()
-    {
-        if (SaveDataHolderInstance != null && DeckManagerInstance != null && CardDataLibraryInstance != null && cardViewer != null)
+        /// <summary>
+        /// カード除去メニューを開く
+        /// </summary>
+        public void CardDeleteMenuOpen()
         {
-            DeckManagerInstance.OpenDrawPileView();
+            DeckManagerInstance.OpenDeckListView();
             var cardList = cardViewer.GetActiveCards();
             foreach (var card in cardList)
             {
@@ -132,72 +157,60 @@ public class StoreManager : MonoBehaviour
                 {
                     controller.EnableButton();
 
-                    // アップグレード済みのカードは、オーバーレイボタンは表示するが、非活性状態で表示して選択できないことを明示する。
-                    if (card.ThisCardData.IsUpgraded)
-                    {
-                        controller.InActiveButton();
-                        continue;
-                    }
-                    else
-                    {
-                        controller.ActiveButton();
-                    }
+                    controller.ActiveButton();
 
                     controller.RegisterOnClickListener(() =>
                     {
                         // カード除去料金が支払えるか確認する。
-                        if (SaveDataHolderInstance.UseMoney(cardDeletePrice) == false)
+                        if (SaveDataHolderInstance.CanAfford(cardDeletePrice))
                         {
-                            // 払えないのであれば何もしない。
-                            return;
+                            // 選択したカードを除去する
+                            DeckManagerInstance.RemoveCard(card.ThisCardData);
+
+                            // 除去が済んだらビュワーを非表示にする
+                            cardViewer.DisableViewer();
+
+                            // 全て終わったら支払処理
+                            SaveDataHolderInstance.UseMoney(cardDeletePrice);
                         }
-
-                        // 選択したカードを除去する
-                        DeckManagerInstance.RemoveCard(card.ThisCardData);
-
-                        // 除去が済んだらビュワーを非表示にする
-                        cardViewer.DisableViewer();
                     });
                 }
             }
         }
-    }
 
-    /// <summary>
-    /// カードの購入を試す(SalesCardManagerにある関数のラッパー)
-    ///
-    /// 購入ができない場合は何も行わない
-    /// </summary>
-    public void BuySelectedCard()
-    {
-        if (salesCardManager != null)
+        /// <summary>
+        /// カードの購入を試す(SalesCardManagerにある関数のラッパー)
+        ///
+        /// 購入ができない場合は何も行わない
+        /// </summary>
+        public void BuySelectedCard()
         {
             salesCardManager.BuySelectedCard();
         }
-    }
 
-    /// <summary>
-    /// 店に展示されているカードのラインナップを変更する(SalesCardManagerにある関数のラッパー)
-    /// </summary>
-    public void ChangeShowcaseLineup()
-    {
-        if (salesCardManager != null && SaveDataHolderInstance != null && SaveDataHolderInstance.UseMoney(changeCardLineupPrice) == true)
+        /// <summary>
+        /// 店に展示されているカードのラインナップを変更する(SalesCardManagerにある関数のラッパー)
+        /// </summary>
+        public void ChangeShowcaseLineup()
         {
-            salesCardManager.ChangeShowcaseLineup();
+            if (SaveDataHolderInstance.CanAfford(changeCardLineupPrice))
+            {
+                salesCardManager.ChangeShowcaseLineup();
+                SaveDataHolderInstance.UseMoney(changeCardLineupPrice);
+            }
         }
-    }
 
-    /// <summary>
-    /// ショップを退店する
-    /// </summary>
-    public void LeavingStore()
-    {
-        // 一時的な情報としていたダンジョンマップデータを保存する
-        temporaryMapData.SaveDungeonMapData();
+        /// <summary>
+        /// ショップを退店する
+        /// </summary>
+        public void LeavingStore()
+        {
+            // 一時的な情報としていたダンジョンマップデータを保存する
+            temporaryMapData.SaveDungeonMapData();
 
-        DeckManagerInstance.ReturnAllCardsToDrawPile(); // デッキのリセット
-        DeckManagerInstance.WriteDeckData(); // デッキの保存
-        SaveDataHolderInstance.WriteSaveData(); // セーブデータのJson保存
-        SceneManager.LoadScene("MapScene", LoadSceneMode.Single);
+            DeckManagerInstance.WriteDeckData(); // デッキの保存
+            SaveDataHolderInstance.WriteSaveData(); // セーブデータのJson保存
+            SceneManager.LoadScene(SceneNames.Map, LoadSceneMode.Single);
+        }
     }
 }

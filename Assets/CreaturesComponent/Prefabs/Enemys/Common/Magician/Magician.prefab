@@ -173,9 +173,9 @@ MonoBehaviour:
   <Block>k__BackingField: 0
   <Muscle>k__BackingField: 0
   <Weakened>k__BackingField: 0
-  damageBatchGeneratePoint: {fileID: 3927348250761909785}
-  <BatchManager>k__BackingField: {fileID: 781556576310375559}
-  actionPattern: 0
+  damageBadgeGeneratePoint: {fileID: 3927348250761909785}
+  <BadgeManager>k__BackingField: {fileID: 781556576310375559}
+  currentActionPattern: 0
   animator: {fileID: 1746152135516377099}
   magicCastSE_Event:
     idInternal: 0
@@ -187,6 +187,10 @@ MonoBehaviour:
     WwiseObjectReference: {fileID: 11400000, guid: 29498b6582c27e34db93c05dd6f6e465, type: 2}
   magicDamage: 10
   activateShieldNum: 5
+  magicCastEffectPrefab: {fileID: 3415811013918050812, guid: 51e498080309b6c4d828314e47675d6e, type: 3}
+  activateShieldEffectPrefab: {fileID: 2331622404799432850, guid: 7a5031ca33b70c649baf6371c31ffa3b, type: 3}
+  magicCastActionBadgeSprite: {fileID: 21300000, guid: de42192a5c3dd7942bf9be0347c4d216, type: 3}
+  activateShieldActionBadgeSprite: {fileID: 21300000, guid: 20710c8704a69484d948252fde42a322, type: 3}
 --- !u!114 &5119423566219283521 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7907517925407575149, guid: 1b5fbfb8340a26143bd37fed13bff2d2, type: 3}

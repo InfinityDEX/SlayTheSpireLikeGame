@@ -165,9 +165,9 @@ MonoBehaviour:
   <Block>k__BackingField: 0
   <Muscle>k__BackingField: 0
   <Weakened>k__BackingField: 0
-  damageBatchGeneratePoint: {fileID: 1804021052980184546}
-  <BatchManager>k__BackingField: {fileID: 2688983689895225212}
-  actionPattern: 0
+  damageBadgeGeneratePoint: {fileID: 1804021052980184546}
+  <BadgeManager>k__BackingField: {fileID: 2688983689895225212}
+  currentActionPattern: 0
   animator: {fileID: 7555199572338204783}
   slashDamage: 5
   consecutiveSlashCount: 6
@@ -180,6 +180,11 @@ MonoBehaviour:
     valueGuidInternal: 
     WwiseObjectReference: {fileID: 11400000, guid: dc3d7924c11b4f147b5cad91f5f8be32, type: 2}
   muscleNum: 3
+  slashEffectPrefab: {fileID: 1676505620528656240, guid: 13b548a5938085045b4d2c506f225745, type: 3}
+  pumpUpEffectPrefab: {fileID: 2331622404799432850, guid: cbbe1e184d3fd2045acd7cd7a40b76ae, type: 3}
+  slashActionBadgeSprite: {fileID: 21300000, guid: de42192a5c3dd7942bf9be0347c4d216, type: 3}
+  consecutiveSlashActionBadgeSprite: {fileID: 21300000, guid: de42192a5c3dd7942bf9be0347c4d216, type: 3}
+  pumpUpActionBadgeSprite: {fileID: 21300000, guid: 20710c8704a69484d948252fde42a322, type: 3}
 --- !u!114 &8069421120261711902 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7693061921805974473, guid: 1b5fbfb8340a26143bd37fed13bff2d2, type: 3}

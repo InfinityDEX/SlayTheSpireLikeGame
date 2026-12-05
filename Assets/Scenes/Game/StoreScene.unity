@@ -119,67 +119,6 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1001 &110447068
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 6226201337009032393, guid: dab746d1a1b2a3e4d81d122e8669804a, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 1045.8186
-      objectReference: {fileID: 0}
-    - target: {fileID: 6226201337009032393, guid: dab746d1a1b2a3e4d81d122e8669804a, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 554.2229
-      objectReference: {fileID: 0}
-    - target: {fileID: 6226201337009032393, guid: dab746d1a1b2a3e4d81d122e8669804a, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6226201337009032393, guid: dab746d1a1b2a3e4d81d122e8669804a, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6226201337009032393, guid: dab746d1a1b2a3e4d81d122e8669804a, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6226201337009032393, guid: dab746d1a1b2a3e4d81d122e8669804a, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6226201337009032393, guid: dab746d1a1b2a3e4d81d122e8669804a, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6226201337009032393, guid: dab746d1a1b2a3e4d81d122e8669804a, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6226201337009032393, guid: dab746d1a1b2a3e4d81d122e8669804a, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6226201337009032393, guid: dab746d1a1b2a3e4d81d122e8669804a, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8697858716758601288, guid: dab746d1a1b2a3e4d81d122e8669804a, type: 3}
-      propertyPath: m_Name
-      value: AudioContller
-      objectReference: {fileID: 0}
-    - target: {fileID: 8996212655304141655, guid: dab746d1a1b2a3e4d81d122e8669804a, type: 3}
-      propertyPath: banks.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: dab746d1a1b2a3e4d81d122e8669804a, type: 3}
 --- !u!114 &174684532 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 541905596198334534, guid: 43f7382a57109a64597dd8a96d05f038, type: 3}
@@ -349,7 +288,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cba1eb83d927c684ebeba92da314be9e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SoundTrigger
-  audioClip: {fileID: 8300000, guid: b8add9664ceb84d4486b895e15c586d5, type: 3}
+  wwiseEvent:
+    idInternal: 0
+    valueGuidInternal: 
+    WwiseObjectReference: {fileID: 11400000, guid: 3ebdffcff75832e4dbf4ba4d15c95e22, type: 2}
 --- !u!1001 &278960897
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -694,7 +636,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
-  m_ActiveFontFeatures: 6e72656b
+  m_ActiveFontFeatures: 6e72656bu
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -831,7 +773,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
-  m_ActiveFontFeatures: 6e72656b
+  m_ActiveFontFeatures: 6e72656bu
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -968,7 +910,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
-  m_ActiveFontFeatures: 6e72656b
+  m_ActiveFontFeatures: 6e72656bu
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -1412,7 +1354,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
-  m_ActiveFontFeatures: 6e72656b
+  m_ActiveFontFeatures: 6e72656bu
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -1664,7 +1606,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cba1eb83d927c684ebeba92da314be9e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SoundTrigger
-  audioClip: {fileID: 8300000, guid: 1e08514e934d530438b7015f5c59749e, type: 3}
+  wwiseEvent:
+    idInternal: 0
+    valueGuidInternal: 
+    WwiseObjectReference: {fileID: 11400000, guid: 3ebdffcff75832e4dbf4ba4d15c95e22, type: 2}
 --- !u!1 &1052200537
 GameObject:
   m_ObjectHideFlags: 0
@@ -1772,7 +1717,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
-  m_ActiveFontFeatures: 6e72656b
+  m_ActiveFontFeatures: 6e72656bu
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -1900,6 +1845,7 @@ GameObject:
   - component: {fileID: 1396875026}
   - component: {fileID: 1396875025}
   - component: {fileID: 1396875024}
+  - component: {fileID: 1396875027}
   m_Layer: 5
   m_Name: CardUpgradeButton
   m_TagString: Untagged
@@ -1983,6 +1929,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+      - m_Target: {fileID: 1396875027}
+        m_TargetAssemblyTypeName: AudioComponent.SoundTrigger, AudioComponent
+        m_MethodName: Play
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &1396875025
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2021,6 +1979,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1396875022}
   m_CullTransparentMesh: 1
+--- !u!114 &1396875027
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1396875022}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cba1eb83d927c684ebeba92da314be9e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: AudioComponent::AudioComponent.SoundTrigger
+  wwiseEvent:
+    idInternal: 0
+    valueGuidInternal: 
+    WwiseObjectReference: {fileID: 11400000, guid: 3ebdffcff75832e4dbf4ba4d15c95e22, type: 2}
 --- !u!1001 &1396968505
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2247,7 +2221,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cba1eb83d927c684ebeba92da314be9e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SoundTrigger
-  audioClip: {fileID: 8300000, guid: cb718b898b1e08b43b0dc9e4878a0884, type: 3}
+  wwiseEvent:
+    idInternal: 0
+    valueGuidInternal: 
+    WwiseObjectReference: {fileID: 11400000, guid: 3ebdffcff75832e4dbf4ba4d15c95e22, type: 2}
 --- !u!1001 &1457059476
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2627,14 +2604,20 @@ MonoBehaviour:
   parentReference:
     TypeName: 
   autoRun: 1
-  autoInjectGameObjects: []
-  storeManager: {fileID: 1551228564}
-  saleCardManager: {fileID: 686644163}
+  autoInjectGameObjects:
+  - {fileID: 1396875022}
+  - {fileID: 1795889419}
+  - {fileID: 254520999}
+  - {fileID: 1046158589}
+  - {fileID: 1423988447}
+  - {fileID: 1553556575}
   cardDataLibrary: {fileID: 1457059477}
   deckManager: {fileID: 1396968506}
-  hUDHealthBarController: {fileID: 1935268247}
   hUDCoinCounter: {fileID: 174684532}
   hUDFloorNumberCounter: {fileID: 1378205091}
+  hUDHealthBarController: {fileID: 1935268247}
+  saleCardManager: {fileID: 686644163}
+  storeManager: {fileID: 1551228564}
 --- !u!4 &1688658725
 Transform:
   m_ObjectHideFlags: 0
@@ -2650,6 +2633,75 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1723393316
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2833138873812537024, guid: 129d12e071fc16f4784bb03418454355, type: 3}
+      propertyPath: banks.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2833138873812537024, guid: 129d12e071fc16f4784bb03418454355, type: 3}
+      propertyPath: sceneStartEvent.WwiseObjectReference
+      value: 
+      objectReference: {fileID: 11400000, guid: 0283780083950b64fbd8661386d68096, type: 2}
+    - target: {fileID: 2833138873812537024, guid: 129d12e071fc16f4784bb03418454355, type: 3}
+      propertyPath: banks.Array.data[1].WwiseObjectReference
+      value: 
+      objectReference: {fileID: 11400000, guid: 2fb6f6e8081a4b142a1d299aa74aaaa5, type: 2}
+    - target: {fileID: 3845530235675852391, guid: 129d12e071fc16f4784bb03418454355, type: 3}
+      propertyPath: m_Name
+      value: SoundBankContainer
+      objectReference: {fileID: 0}
+    - target: {fileID: 5102975170012800309, guid: 129d12e071fc16f4784bb03418454355, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 234.567
+      objectReference: {fileID: 0}
+    - target: {fileID: 5102975170012800309, guid: 129d12e071fc16f4784bb03418454355, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 536.3575
+      objectReference: {fileID: 0}
+    - target: {fileID: 5102975170012800309, guid: 129d12e071fc16f4784bb03418454355, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5102975170012800309, guid: 129d12e071fc16f4784bb03418454355, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5102975170012800309, guid: 129d12e071fc16f4784bb03418454355, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5102975170012800309, guid: 129d12e071fc16f4784bb03418454355, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5102975170012800309, guid: 129d12e071fc16f4784bb03418454355, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5102975170012800309, guid: 129d12e071fc16f4784bb03418454355, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5102975170012800309, guid: 129d12e071fc16f4784bb03418454355, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5102975170012800309, guid: 129d12e071fc16f4784bb03418454355, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 129d12e071fc16f4784bb03418454355, type: 3}
 --- !u!1 &1744649266
 GameObject:
   m_ObjectHideFlags: 0
@@ -2865,7 +2917,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cba1eb83d927c684ebeba92da314be9e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SoundTrigger
-  audioClip: {fileID: 8300000, guid: 24abe901fad2dcd448e51b14bb11ec81, type: 3}
+  wwiseEvent:
+    idInternal: 0
+    valueGuidInternal: 
+    WwiseObjectReference: {fileID: 11400000, guid: 3ebdffcff75832e4dbf4ba4d15c95e22, type: 2}
 --- !u!1 &1839359872
 GameObject:
   m_ObjectHideFlags: 0
@@ -3086,6 +3141,7 @@ Canvas:
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
+  m_UseReflectionProbes: 0
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
@@ -3220,7 +3276,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
-  m_ActiveFontFeatures: 6e72656b
+  m_ActiveFontFeatures: 6e72656bu
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -3255,7 +3311,7 @@ SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 1688658725}
-  - {fileID: 110447068}
+  - {fileID: 1723393316}
   - {fileID: 919034379}
   - {fileID: 1457059476}
   - {fileID: 1396968505}

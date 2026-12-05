@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using OneOf;
+using CardsComponent;
 
 namespace CardEffect.Expressions
 {
@@ -33,12 +34,9 @@ namespace CardEffect.Expressions
         /// <returns>手札枚数</returns>
         public override OneOf<float, string, CardActionComponent, ValueExpressionComponent> Evaluate()
         {
-            float handCount = deckInfo.Hand.Count;
-            var ret = new Number();
-            ret.SetArgs(new List<OneOf<float, string, CardActionComponent, ValueExpressionComponent>>{
-                handCount
-            });
-            return ret;
+            float handCount = deckInfo.HandCount;
+
+            return new Number(handCount);
         }
     }
 }
