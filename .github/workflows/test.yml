@@ -23,9 +23,9 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: Library
-          key: Library-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          key: Library-test-editMode-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
           restore-keys: |
-            Library-
+            Library-test-editMode-
       - uses: game-ci/unity-test-runner@v4
         id: tests
         env:
@@ -38,7 +38,7 @@ jobs:
           artifactsPath: ${{ matrix.testMode }}-artifacts
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: ${{ matrix.testMode }} Test Results
-          containerRegistryImageVersion: 4
+          containerRegistryImageVersion: 4 # Unity 6000.6.10f1が含まれているDockerImageバージョンを指定
       - uses: actions/upload-artifact@v4
         if: always()
         with:
